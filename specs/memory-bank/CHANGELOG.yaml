@@ -1,7 +1,21 @@
 entries:
+  - date: "2026-12-22"
+    version: "1.4.1.18"
+    commit: pending
+    status: prepared
+    title: "fix(security): restore pnpm overrides and patch dependency advisories"
+    details: |-
+      Repair the failed frozen install on #44. Retain the prior security
+      overrides in workspace configuration and update Vite, Minimatch,
+      Semver, ws, Better Auth, parse5, Domutils and postcss-selector-parser.
+      Full audit reports zero advisories. Record verification in
+      specs/current-changes/security-pr-review-2026-12-22.md.
+    refs:
+      - "I5D14"
+      - "#44"
   - date: "2026-11-27"
     version: "1.4.1.17"
-    commit: 8549736
+    commit: f39c84c
     status: committed
     title: "fix(security): patch serialization and test/tooling dependency advisories"
     details: |-
