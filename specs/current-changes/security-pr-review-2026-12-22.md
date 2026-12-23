@@ -15,4 +15,22 @@ Frozen installation, full and production audits (zero advisories), 161 unit and 
 
 The first sandbox run could not find the installed Chromium binary. All 19 Chromium checks passed serially with zero skips or retries, including English metadata and five signed-in tiers. The successful run used the normal browser cache and existing fake accounts on the isolated test branch. No shared environment was seeded. The app declares English and has no Paraglide catalogs or translated routes.
 
-Check the updated PR preview and GitHub checks, wait at least 60 seconds after they settle, then recheck the branch tips and reviews before merging. Verify the resulting production deployment and public pages. Hosted sign-in, email delivery and paid checkout remain outside the parked artifact acceptance scope.
+## Merge and production verification
+
+On December 22 the updated preview and GitHub checks passed. After at least 60 seconds the base and head were unchanged and no review threads were open. The [squash merge](https://github.com/BallLightningAB/shipping-api-dojo/commit/787721d8a380bc50d7af9203dbdd8b8251b476fe) on main was `787721d8a380bc50d7af9203dbdd8b8251b476fe`. Its tree matched the tested PR head `00a3964`.
+
+[Vercel production](https://vercel.com/balllightning-team/shipping-api-dojo/CSyVpxXyvwMk55EchqPPKCLtCp2T) reached Ready and served [shipping.apidojo.app](https://shipping.apidojo.app). Chromium verified HTTP 200, English language metadata and the expected headings on `/`, `/learn/rest`, `/learn/soap`, `/plans` and `/settings`. No page exceptions or failed same-origin document, script or stylesheet responses were observed. Both CodeQL analyses and the Gitleaks job passed. The local staged scan found no leaks.
+
+GitHub marked all five [Dependabot alerts](https://github.com/BallLightningAB/shipping-api-dojo/security/dependabot) fixed.
+
+| Alert | Package | Severity | Resolved version |
+| --- | --- | --- | --- |
+| #93 | minimatch | Low | 11.0.10 |
+| #94 | ws | High | 8.23.4 |
+| #95 | vite | Critical | 8.4.5 |
+| #96 | semver | Medium | 6.3.2 |
+| #97 | better-auth | High | 1.7.31 |
+
+On December 23 the production alias still pointed to this deployment. The GitHub API confirmed zero open Dependabot, code-scanning and secret-scanning alerts. The PR queue was empty and a fresh `pnpm audit` reported no known vulnerabilities. These are point-in-time results.
+
+The expanded public checks are recorded in the [readiness checklist](issue-5-final-production-readiness-plan.md). The site remains parked. Public rendering and local tier tests do not establish hosted account or payment readiness.

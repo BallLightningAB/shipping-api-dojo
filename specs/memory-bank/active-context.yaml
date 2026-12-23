@@ -1,5 +1,5 @@
 meta:
-  release: "1.4.1.18"
+  release: "1.4.1.19"
   project_status: parked-artifact
   production_auth_status: never-established
   repo: "github.com/BallLightningAB/shipping-api-dojo"
@@ -423,8 +423,10 @@ roadmap:
   recent_done:
     - id: security-pr-review-2026-12-22
       title: "Repair the Dependabot lockfile and patch remaining advisories"
-      status: validated
+      status: deployed
       progress_log:
+        - note: "Squash-merged #44 into main as 787721d8a380bc50d7af9203dbdd8b8251b476fe on 2026-12-22. Vercel served the release at shipping.apidojo.app. All five production routes passed in Chromium with English headings and no page or script/stylesheet errors. CodeQL and Gitleaks passed."
+        - note: "2026-12-23 recheck confirmed Dependabot #93 through #97 fixed, zero open dependency, code-scanning or secret-scanning alerts, and a clean pnpm audit. All 12 public routes in #40 rendered and both Pro buttons linked to Creem. Hosted auth, database and provider acceptance remain open. See specs/current-changes/security-pr-review-2026-12-22.md."
         - note: "PR #44 dropped the security overrides and failed the Vercel frozen install. Moved overrides to pnpm-workspace.yaml and rebuilt from #43 (f39c84c). The full audit fell from 24 advisories on the PR and 12 on main to zero. See specs/current-changes/security-pr-review-2026-12-22.md. Hosted auth remains deferred."
     - id: security-pr-review-2026-11-27
       title: "Recheck the PR queue and remediate new dependency advisories"

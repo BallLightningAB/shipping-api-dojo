@@ -222,17 +222,22 @@ Automated/local checks:
   production/Linux copy path remains unchanged.
 - `pre-commit`: passed.
 
-External-provider and target-deployment checks still require dashboard/manual
-verification and are now tracked separately in GitHub issue
-[#40](https://github.com/BallLightningAB/shipping-api-dojo/issues/40):
+### Issue 40 activation status on 2026-12-23
 
-- Preview/production smoke for sign-up, sign-in, sign-out, session persistence,
-  settings, and account export.
-- Neon migration/schema verification against the target database.
-- Creem webhook replay or test events for active, canceled, and past-due Pro
-  subscriptions.
-- Creem Storefront monthly and annual CTA verification from the deployed site.
-- Resend transactional email send plus webhook delivery verification.
-- Sentry DSN test event verification with privacy scrubbing confirmed.
-- Browser smoke against the deployed home, plans, learning hubs, representative
-  lesson, arena, wiki, directory, privacy, cookies, and settings routes.
+[Issue #40](https://github.com/BallLightningAB/shipping-api-dojo/issues/40)
+remains open. Rechecked the [#44 release](security-pr-review-2026-12-22.md)
+on the public production domain using Chromium.
+
+- [x] Both monthly and annual Pro buttons linked to HTTPS Creem Storefront
+  pages. No checkout or payment was initiated.
+- [x] All 12 public routes returned HTTP 200, declared English and rendered
+  their primary headings. Coverage included home, plans, all three hubs,
+  `/lesson/rest-1-http-semantics`, arena, wiki, directory, privacy, cookies
+  and settings. The anonymous browser session ended with no cookies.
+- [ ] Verify hosted sign-up, sign-in, sign-out, session persistence, settings
+  and account export.
+- [ ] Verify the target Neon schema and migration state.
+- [ ] Exercise active, canceled and past-due Creem subscription webhooks and
+  verify entitlement changes.
+- [ ] Confirm transactional email delivery and Resend webhook processing.
+- [ ] Verify a Sentry test event and privacy scrubbing in the dashboard.

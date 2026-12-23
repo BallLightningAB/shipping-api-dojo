@@ -1,15 +1,31 @@
 entries:
-  - date: "2026-12-22"
-    version: "1.4.1.18"
+  - date: "2026-12-23"
+    version: "1.4.1.19"
     commit: pending
     status: prepared
+    title: "docs(memory-bank): record #44 squash merge and production verification"
+    details: |-
+      Record the #44 squash merge and verified Vercel production deployment.
+      CodeQL and Gitleaks passed. GitHub marked Dependabot #93 through #97
+      fixed. The December 23 recheck found zero open dependency, code-scanning
+      or secret-scanning alerts and no known vulnerabilities in pnpm audit.
+      All 12 public routes and both Pro links passed the #40 public checks.
+      Hosted account, database, billing, email and Sentry checks remain open.
+    refs:
+      - "I5D14"
+      - "#44"
+      - "#40"
+  - date: "2026-12-22"
+    version: "1.4.1.18"
+    commit: 787721d8a380bc50d7af9203dbdd8b8251b476fe
+    status: committed
     title: "fix(security): restore pnpm overrides and patch dependency advisories"
     details: |-
       Repair the failed frozen install on #44. Retain the prior security
       overrides in workspace configuration and update Vite, Minimatch,
       Semver, ws, Better Auth, parse5, Domutils and postcss-selector-parser.
-      Full audit reports zero advisories. Record verification in
-      specs/current-changes/security-pr-review-2026-12-22.md.
+      Production verified on December 22. All five Dependabot alerts were
+      fixed. See specs/current-changes/security-pr-review-2026-12-22.md.
     refs:
       - "I5D14"
       - "#44"
