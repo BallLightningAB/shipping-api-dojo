@@ -2,6 +2,10 @@
 
 Shipping API Dojo is a web-first, open-core learning product for shipping and carrier API integrations. This repository contains the public core application and content engine for the hosted product at `shipping.apidojo.app`.
 
+## Local tracking webhook auditor
+
+[Check a replayed batch for duplicate or conflicting scans](tools/tracking-replay/README.md) with a local CLI, browser example, OpenAPI endpoint or MCP tool. Requires Node 24.12 or later and no carrier credentials. The auditor is separate from the hosted course.
+
 ## Current Product State
 
 This project is currently maintained primarily as an artifact. The
