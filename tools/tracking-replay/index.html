@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+		>
+		<meta
+			name="description"
+			content="Check duplicate, late or conflicting shipping webhooks against a trusted snapshot. Run a private example in your browser or use the local agent API."
+		>
+		<title>Tracking webhook replay auditor | Shipping API Dojo</title>
+		<link rel="stylesheet" href="style.css">
+		<script defer src="demo.js"></script>
+	</head>
+	<body>
+		<header>
+			<span class="mark" aria-hidden="true">▰</span>
+			Shipping API Dojo <span class="tag">LOCAL TOOL / 01</span>
+		</header>
+		<main>
+			<p class="eyebrow">TRACKING EVENTS &nbsp; / &nbsp; REPLAY AUDIT</p>
+			<h1>Which scan should you trust?</h1>
+			<p>
+				Check a batch against the last trusted carrier update. This tool runs in
+				your browser. Use redacted events from one shipment leg.
+			</p>
+			<nav aria-label="Example cases">
+				<button type="button" data-case="late" aria-pressed="true">
+					Late duplicate
+				</button><button type="button" data-case="new">Newer scan</button
+				><button type="button" data-case="conflict">Conflicting ID</button>
+			</nav>
+			<section>
+				<div class="paper">
+					<div class="bar">
+						<label for="payload">Replay input</label><span>JSON / 64 KiB</span>
+					</div>
+					<textarea
+						id="payload"
+						spellcheck="false"
+						autocomplete="off"
+						autocapitalize="off"
+						aria-describedby="hint"
+					></textarea>
+					<div class="bar">
+						<small id="hint">1–100 scans · No tracking numbers</small
+						><button type="button" class="run" id="run">Audit batch →</button>
+					</div>
+				</div>
+				<div class="receipt" aria-live="polite">
+					<div class="bar"><span>AUDIT REPORT</span><span>v1.0.0</span></div>
+					<h2 id="decision">Waiting for input</h2>
+					<p id="advice"></p>
+					<ul id="reasons"></ul>
+					<div id="counts"></div>
+					<details>
+						<summary>JSON result</summary>
+						<pre id="report"></pre>
+					</details>
+				</div>
+			</section>
+			<footer>
+				For agents &nbsp; <a href="openapi.json">OpenAPI</a> ·
+				<a href="example.json">Sample input</a>
+				·
+				<a href="report.json">Expected result</a>
+			</footer>
+		</main>
+	</body>
+</html>

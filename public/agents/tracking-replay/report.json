@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1",
+  "ruleVersion": "1.0.0",
+  "batchRef": "b_18",
+  "shipmentRef": "s_42",
+  "decision": "preserve",
+  "reasons": ["duplicate_event", "late_scan"],
+  "evidenceRefs": ["e_1"],
+  "receivedCount": 2,
+  "distinctEventCount": 1,
+  "scope": "provided_batch"
+}

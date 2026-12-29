@@ -2,6 +2,12 @@
 
 Shipping API Dojo is a web-first, open-core learning product for shipping and carrier API integrations. This repository contains the public core application and content engine for the hosted product at `shipping.apidojo.app`.
 
+## Free tracking webhook tool for agents
+
+[Install the MCP server](https://shipping.apidojo.app/agents/tracking-replay.html) · [Machine-readable tool description](https://shipping.apidojo.app/agents/tracking-replay.json) · [Versioned downloads](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0)
+
+[Check a replayed batch for duplicate or conflicting scans](tools/tracking-replay/README.md) with a local CLI, browser example, OpenAPI endpoint or MCP tool. Requires Node 24.12 or later and no carrier credentials. The auditor is separate from the hosted course.
+
 ## Current Product State
 
 This project is currently maintained primarily as an artifact. The

@@ -1,8 +1,36 @@
 entries:
-  - date: "2026-12-23"
-    version: "1.4.1.19"
+  - date: "2026-12-29"
+    version: "1.4.1.21"
     commit: pending
     status: prepared
+    title: "feat(agents): publish the free tracking replay MCP tool"
+    details: |-
+      Build a single-file local stdio server with a synthetic self-test.
+      Add the public agent guide, manifest, SHA-256 digest, schemas, loopback
+      OpenAPI and examples. Link from the footer and sitemap. Exercise the
+      actual distribution with an MCP client test. No public shipment endpoint,
+      account, marketplace dependency or paid plan. Keep #40 open.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-29"
+    version: "1.4.1.20"
+    commit: f077fd785c44827f42ee4b0432660a351efa1a21
+    status: committed
+    title: "feat(tools): add a portable tracking replay auditor"
+    details: |-
+      Add a local single-leg tracking replay auditor with CLI, HTTP OpenAPI,
+      MCP stdio and a browser-only demo. No runtime packages or hosted accounts.
+      Verify 52 tool tests, desktop and mobile examples, 161 app tests and
+      14 public browser checks. Five authenticated browser tests remain skipped.
+      Production activation and provider validation remain separate under #40.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-23"
+    version: "1.4.1.19"
+    commit: 23b5bba3724cdf24be89e2780d8bd0f6e38b10e4
+    status: committed
     title: "docs(memory-bank): record #44 squash merge and production verification"
     details: |-
       Record the #44 squash merge and verified Vercel production deployment.

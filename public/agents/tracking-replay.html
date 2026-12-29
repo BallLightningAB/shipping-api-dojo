@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>
+			Tracking webhook replay auditor for MCP agents | Shipping API Dojo
+		</title>
+		<meta
+			name="description"
+			content="Run a free local MCP tool to check duplicate, late or conflicting shipping webhooks against a trusted snapshot. Includes a synthetic test and JSON schemas."
+		>
+		<link
+			rel="canonical"
+			href="https://shipping.apidojo.app/agents/tracking-replay.html"
+		>
+		<link
+			rel="alternate"
+			type="application/json"
+			title="Agent tool manifest"
+			href="/agents/tracking-replay.json"
+		>
+		<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			max-width: 820px;
+			margin: auto;
+			padding: 0 6vw 5rem;
+			background: #f6f5ee;
+			color: #153832;
+			font:
+				17px / 1.6 system-ui,
+				sans-serif;
+		}
+		@media (min-width: 960px) {
+			body {
+				padding-inline: 1rem;
+			}
+		}
+		header,
+		nav {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			align-items: center;
+		}
+		header {
+			padding: 1.6rem 0;
+			border-bottom: 1px solid #bec9c1;
+			justify-content: space-between;
+			font-size: 15px;
+		}
+		a {
+			color: #145c50;
+			text-underline-offset: 3px;
+		}
+		a:hover {
+			color: #903211;
+		}
+		h1,
+		h2 {
+			font-family: Georgia, serif;
+			font-weight: 400;
+			line-height: 1.1;
+			letter-spacing: -0.03em;
+		}
+		h1 {
+			font-size: clamp(2.6rem, 6vw, 4rem);
+			margin: 0.7rem 0;
+		}
+		h2 {
+			font-size: 2rem;
+			margin: 2.5rem 0 1rem;
+		}
+		code,
+		pre,
+		.tag {
+			font:
+				0.91em / 1.6 ui-monospace,
+				monospace;
+			overflow-wrap: anywhere;
+		}
+		pre {
+			white-space: pre-wrap;
+			padding: 1.2rem;
+			background: #123d38;
+			color: #fcf9e9;
+			border-radius: 6px;
+		}
+		.tag {
+			color: #963d13;
+			margin: 2rem 0 0.4rem;
+			font-weight: bold;
+		}
+		nav a {
+			background: #153832;
+			color: white;
+			border: 1px solid #153832;
+			padding: 0.6rem 1rem;
+			border-radius: 4px;
+			text-decoration: none;
+		}
+		nav a + a {
+			color: #153832;
+			background: transparent;
+		}
+		nav a:hover {
+			background: #e2ede6;
+			color: #153832;
+		}
+		dt {
+			font-weight: bold;
+		}
+		dd {
+			margin: 0 0 0.8rem;
+		}
+		li {
+			margin-bottom: 0.4rem;
+		}
+		</style>
+	</head>
+	<body>
+		<header>
+			<a href="/">Shipping API Dojo</a
+			><a href="tracking-replay.json">Agent manifest · JSON</a>
+		</header>
+		<main>
+			<p class="tag">MCP / STDIO &nbsp; · &nbsp; v1.0.0 &nbsp; · &nbsp; FREE</p>
+			<h1>Tracking webhook replay auditor</h1>
+			<p>
+				Use <code>audit_tracking_replay</code> to check 1–100 redacted tracking
+				events for one shipment leg against a trusted carrier snapshot. The tool
+				returns a decision, reason codes and the event references behind them.
+			</p>
+			<nav aria-label="Distribution">
+				<a
+					href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/shipping-replay-mcp-1.0.0.mjs"
+					download
+					>Download MCP server</a
+				><a href="tracking-replay/example.json">Example input</a
+				><a href="tracking-replay/report.json">Expected result</a>
+			</nav>
+			<h2>Run it locally</h2>
+			<p>
+				Requires Node.js 24.12 or later. No account, package installation,
+				telemetry or carrier key. This site serves documentation only. Never
+				send tracking data to this domain.
+			</p>
+			<ol>
+				<li>
+					Download the single JavaScript file. Compare its SHA-256 with the
+					<code>sha256</code>
+					field in the
+					<a href="tracking-replay.json">manifest</a>
+					and the
+					<a
+						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/SHA256SUMS"
+						>release checksums</a
+					>. Use <code>Get-FileHash</code> on Windows or
+					<code>shasum -a 256</code>
+					on macOS and Linux. Stop if the values differ.
+				</li>
+				<li>
+					Run the synthetic check. Expect <code>preserve</code>,
+					<code>duplicate_event</code>
+					and <code>late_scan</code>.
+				</li>
+			</ol>
+			<pre>node shipping-replay-mcp-1.0.0.mjs --self-test</pre>
+			<p>
+				For a client supporting local MCP servers, replace the path below with
+				the absolute path to the verified file. The client starts the process
+				over standard input and output.
+			</p>
+			<pre>{
+  "mcpServers": {
+    "shipping-replay": {
+      "command": "node",
+      "args": ["/absolute/path/to/shipping-replay-mcp-1.0.0.mjs"]
+    }
+  }
+}</pre>
+			<p>
+				Discover the tool with <code>tools/list</code>. Use the
+				<a href="tracking-replay/example.json">synthetic input</a>
+				as the arguments to <code>tools/call</code>. Compare
+				<code>structuredContent</code>
+				with the
+				<a href="tracking-replay/report.json">expected result</a>.
+			</p>
+			<h2>Interpret the evidence</h2>
+			<p>
+				A trusted snapshot says delivered at noon. A 09:00 scan arrives twice
+				after noon. The same event ID, status and occurrence time count as a
+				duplicate even when receipt times differ. The older scan cannot replace
+				the snapshot.
+			</p>
+			<dl>
+				<dt>preserve</dt>
+				<dd>Keep the trusted status. Examine any late or repeated events.</dd>
+				<dt>refresh</dt>
+				<dd>
+					A later scan disagrees. Request a fresh snapshot through a separately
+					authorized workflow.
+				</dd>
+				<dt>review</dt>
+				<dd>
+					Stop automatic changes. An ID or timestamp conflicts, a status is
+					unknown or a scan predates its occurrence in the receipt log.
+				</dd>
+			</dl>
+			<p>
+				Verify the source and snapshot time upstream. Replace real identifiers
+				locally with temporary references before giving data to an agent. Never
+				include addresses, tracking numbers, credentials or raw webhook bodies.
+				The tool cannot verify signatures, query carriers, issue refunds or
+				update shipments. A remote agent client may have its own data handling.
+			</p>
+			<h2>Integration files</h2>
+			<ul>
+				<li>
+					<a href="tracking-replay/input.json">Input schema</a>
+					and <a href="tracking-replay/output.json">output schema</a>
+				</li>
+				<li>
+					<a href="tracking-replay/openapi.json"
+						>OpenAPI for the optional local HTTP adapter</a
+					>. Run <code>node server.ts</code> from the source directory
+					separately. The API listens only on <code>127.0.0.1:43192</code>.
+				</li>
+				<li>
+					<a
+						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0"
+						>Versioned downloads</a
+					>
+					and
+					<a
+						href="https://github.com/BallLightningAB/shipping-api-dojo/tree/tracking-replay-v1.0.0/tools/tracking-replay"
+						>source and instructions</a
+					>
+					under AGPL-3.0.
+				</li>
+			</ul>
+		</main>
+	</body>
+</html>
