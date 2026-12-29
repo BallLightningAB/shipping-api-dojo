@@ -69,6 +69,14 @@ export function Footer() {
 							Resources
 						</h4>
 						<ul className="space-y-2">
+							<li>
+								<a
+									className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+									href="/agents/tracking-replay.html"
+								>
+									Tracking replay MCP tool
+								</a>
+							</li>
 							{footerLinks.resources.map((link) => (
 								<li key={link.href}>
 									<Link

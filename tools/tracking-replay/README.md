@@ -2,6 +2,10 @@
 
 Use this when a replayed tracking webhook appears to contradict the carrier's current state. One batch contains 1–100 already redacted events for one shipment leg. The auditor can recommend keeping the trusted snapshot, refreshing it, or reviewing conflicting evidence. It never authenticates webhooks, looks up tracking numbers, fetches live data, changes orders, sends messages or issues refunds.
 
+## Single-file MCP release
+
+Download [shipping-replay-mcp-1.0.0.mjs](https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/shipping-replay-mcp-1.0.0.mjs) from [the versioned release](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0). Compare its SHA-256 with the [public manifest](https://shipping.apidojo.app/agents/tracking-replay.json) before running it. Use the absolute path to the downloaded file instead of mcp.ts in the configuration below. The source archive includes the CLI, HTTP adapter and browser demo sources. The public domain serves documentation only. Never send tracking data to it.
+
 ## Run locally
 
 Use Node 24.12 or later from this directory. The runtime has no third-party dependencies. No subscription, account, database, network call or package installation is required. The demo build uses Node's experimental TypeScript stripping API. The browser demo also works by opening the generated `dist/index.html` directly.
@@ -60,3 +64,15 @@ Equal refs, event times and statuses are duplicates even when receipt times diff
 For contributor checks use the repository's frozen dependencies, `pnpm exec tsc --noEmit`, `pnpm exec biome check .`, `node build.ts` and `node browser-smoke.ts` with the project's Chromium installed. `node benchmark.ts` exercises two loopback cases with eight concurrent clients. It cannot size a production deployment by itself.
 
 Released under the repository's AGPL-3.0 license. Include corresponding source and license when redistributing. See the repository LICENSE for terms.
+
+## Reproduce the agent release
+
+Use Node 24.12.0 from the source checkout. In tools/tracking-replay run the following commands. The first builds the standalone file and compares the static public metadata with the source. When intentionally cutting a new release, use --publish-docs to update those files first. The archive keeps the public/agents directory beside tools so the release checks work offline.
+
+```sh
+node release.ts --check-docs
+node dist/shipping-replay-mcp-1.0.0.mjs --self-test
+node --test *.test.ts
+```
+
+The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file with Get-FileHash on Windows or shasum -a 256 on macOS and Linux. Remove the MCP client entry and downloaded file to uninstall. No service is registered.

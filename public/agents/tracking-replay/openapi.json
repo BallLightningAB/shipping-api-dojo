@@ -1,0 +1,212 @@
+{
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "http://127.0.0.1:43192",
+      "description": "Start node server.ts locally. Do not send shipments to the documentation host."
+    }
+  ],
+  "info": {
+    "title": "Shipping tracking replay auditor",
+    "version": "1.0.0",
+    "description": "Read-only audit of a redacted single shipment leg. No carrier lookup or status changes. Local use only."
+  },
+  "paths": {
+    "/v1/audit": {
+      "post": {
+        "operationId": "audit_tracking_replay",
+        "summary": "Check duplicate and out-of-order scans against a trusted snapshot",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "schemaVersion": {
+                    "type": "string",
+                    "const": "1"
+                  },
+                  "batchRef": {
+                    "type": "string",
+                    "pattern": "^b_[a-z0-9]{1,24}$",
+                    "maxLength": 26
+                  },
+                  "shipmentRef": {
+                    "type": "string",
+                    "pattern": "^s_[a-z0-9]{1,24}$",
+                    "maxLength": 26
+                  },
+                  "leg": {
+                    "type": "string",
+                    "enum": ["outbound", "return"]
+                  },
+                  "snapshot": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pre_transit",
+                          "in_transit",
+                          "out_for_delivery",
+                          "delivered",
+                          "exception",
+                          "returned",
+                          "unknown"
+                        ]
+                      },
+                      "asOf": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                      }
+                    },
+                    "required": ["status", "asOf"]
+                  },
+                  "events": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^e_[a-z0-9]{1,24}$",
+                          "maxLength": 26
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pre_transit",
+                            "in_transit",
+                            "out_for_delivery",
+                            "delivered",
+                            "exception",
+                            "returned",
+                            "unknown"
+                          ]
+                        },
+                        "occurredAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        },
+                        "receivedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                        }
+                      },
+                      "required": ["ref", "status", "occurredAt", "receivedAt"]
+                    }
+                  }
+                },
+                "required": [
+                  "schemaVersion",
+                  "batchRef",
+                  "shipmentRef",
+                  "leg",
+                  "snapshot",
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Advice limited to this supplied batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "schemaVersion": {
+                      "type": "string",
+                      "const": "1"
+                    },
+                    "batchRef": {
+                      "type": "string",
+                      "pattern": "^b_[a-z0-9]{1,24}$",
+                      "maxLength": 26
+                    },
+                    "shipmentRef": {
+                      "type": "string",
+                      "pattern": "^s_[a-z0-9]{1,24}$",
+                      "maxLength": 26
+                    },
+                    "ruleVersion": {
+                      "type": "string",
+                      "const": "1.0.0"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "const": "provided_batch"
+                    },
+                    "decision": {
+                      "type": "string",
+                      "enum": ["review", "refresh", "preserve"]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "evidenceRefs": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^e_[a-z0-9]{1,24}$",
+                        "maxLength": 26
+                      }
+                    },
+                    "receivedCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "distinctEventCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "batchRef",
+                    "shipmentRef",
+                    "ruleVersion",
+                    "scope",
+                    "decision",
+                    "reasons",
+                    "evidenceRefs",
+                    "receivedCount",
+                    "distinctEventCount"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "413": {
+            "description": "Body exceeds 65536 bytes"
+          },
+          "415": {
+            "description": "Expected application/json"
+          }
+        }
+      }
+    }
+  }
+}

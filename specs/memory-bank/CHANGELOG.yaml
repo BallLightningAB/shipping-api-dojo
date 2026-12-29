@@ -1,8 +1,22 @@
 entries:
   - date: "2026-12-29"
-    version: "1.4.1.20"
+    version: "1.4.1.21"
     commit: pending
     status: prepared
+    title: "feat(agents): publish the free tracking replay MCP tool"
+    details: |-
+      Build a single-file local stdio server with a synthetic self-test.
+      Add the public agent guide, manifest, SHA-256 digest, schemas, loopback
+      OpenAPI and examples. Link from the footer and sitemap. Exercise the
+      actual distribution with an MCP client test. No public shipment endpoint,
+      account, marketplace dependency or paid plan. Keep #40 open.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-29"
+    version: "1.4.1.20"
+    commit: f077fd785c44827f42ee4b0432660a351efa1a21
+    status: committed
     title: "feat(tools): add a portable tracking replay auditor"
     details: |-
       Add a local single-leg tracking replay auditor with CLI, HTTP OpenAPI,

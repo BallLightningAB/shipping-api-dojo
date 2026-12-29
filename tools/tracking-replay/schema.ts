@@ -60,6 +60,13 @@ export const outputSchema = record({
 });
 export const openapi = {
 	openapi: "3.1.0",
+	servers: [
+		{
+			url: "http://127.0.0.1:43192",
+			description:
+				"Start node server.ts locally. Do not send shipments to the documentation host.",
+		},
+	],
 	info: {
 		title: "Shipping tracking replay auditor",
 		version: "1.0.0",

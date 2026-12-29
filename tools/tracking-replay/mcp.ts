@@ -5,7 +5,7 @@ import { inputSchema, outputSchema } from "./schema.ts";
 const tool = {
 	name: "audit_tracking_replay",
 	description:
-		"Audit a batch of 1–100 redacted tracking webhook events for one shipment leg against a trusted snapshot. Flag duplicates, conflicts and late scans. Advice only. No live lookup, authentication, purchases, refunds or status changes.",
+		"Audit a batch of 1–100 redacted tracking webhook events for one shipment leg against a trusted snapshot. Return preserve, refresh or review with evidence for repeated IDs, conflicts and late scans. Advice only. No live lookup, authentication, purchases, refunds or status changes.",
 	inputSchema,
 	outputSchema,
 	annotations: {
@@ -15,7 +15,7 @@ const tool = {
 		openWorldHint: false,
 	},
 };
-function record(v: unknown): v is Record<string, unknown> {
+function isMessageObject(v: unknown): v is Record<string, unknown> {
 	return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 const protocols = ["2025-11-25", "2025-06-18"];
@@ -27,12 +27,15 @@ const failure = (id: Id, code: number, message: string) => ({
 });
 const success = (id: Id, result: object) => ({ jsonrpc: "2.0", id, result });
 function invoke(id: Id, params: unknown) {
-	if (!record(params) || params.name !== tool.name) {
+	if (!isMessageObject(params) || params.name !== tool.name) {
 		return failure(id, -32_602, "Unknown tool");
 	}
 	try {
 		const args = params.arguments;
-		if (!record(args) || Buffer.byteLength(JSON.stringify(args)) > limit) {
+		if (
+			!isMessageObject(args) ||
+			Buffer.byteLength(JSON.stringify(args)) > limit
+		) {
 			throw new Error("Invalid input");
 		}
 		const report = audit(args);
@@ -48,7 +51,11 @@ function invoke(id: Id, params: unknown) {
 	}
 }
 function handle(msg: unknown) {
-	if (!record(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
+	if (
+		!isMessageObject(msg) ||
+		msg.jsonrpc !== "2.0" ||
+		typeof msg.method !== "string"
+	) {
 		return failure(null, -32_600, "Invalid request");
 	}
 	const { id, method, params } = msg;
@@ -60,7 +67,7 @@ function handle(msg: unknown) {
 	}
 	switch (method) {
 		case "initialize": {
-			const requested = record(params) ? params.protocolVersion : null;
+			const requested = isMessageObject(params) ? params.protocolVersion : null;
 			return success(id, {
 				protocolVersion: protocols.find((p) => p === requested) ?? protocols[0],
 				capabilities: { tools: {} },

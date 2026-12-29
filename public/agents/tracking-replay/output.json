@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1"
+    },
+    "batchRef": {
+      "type": "string",
+      "pattern": "^b_[a-z0-9]{1,24}$",
+      "maxLength": 26
+    },
+    "shipmentRef": {
+      "type": "string",
+      "pattern": "^s_[a-z0-9]{1,24}$",
+      "maxLength": 26
+    },
+    "ruleVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "scope": {
+      "type": "string",
+      "const": "provided_batch"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["review", "refresh", "preserve"]
+    },
+    "reasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^e_[a-z0-9]{1,24}$",
+        "maxLength": 26
+      }
+    },
+    "receivedCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "distinctEventCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "batchRef",
+    "shipmentRef",
+    "ruleVersion",
+    "scope",
+    "decision",
+    "reasons",
+    "evidenceRefs",
+    "receivedCount",
+    "distinctEventCount"
+  ]
+}

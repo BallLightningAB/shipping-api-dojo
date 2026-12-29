@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1",
+  "batchRef": "b_18",
+  "shipmentRef": "s_42",
+  "leg": "outbound",
+  "snapshot": {
+    "status": "delivered",
+    "asOf": "2026-12-01T12:00:00Z"
+  },
+  "events": [
+    {
+      "ref": "e_1",
+      "status": "in_transit",
+      "occurredAt": "2026-12-01T09:00:00Z",
+      "receivedAt": "2026-12-01T12:05:00Z"
+    },
+    {
+      "ref": "e_1",
+      "status": "in_transit",
+      "occurredAt": "2026-12-01T09:00:00Z",
+      "receivedAt": "2026-12-01T12:06:00Z"
+    }
+  ]
+}
