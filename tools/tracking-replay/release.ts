@@ -87,24 +87,10 @@ const manifest = {
 const target = join(base, "dist");
 await mkdir(target, { recursive: true });
 await writeFile(join(target, filename), script);
-const directory = join(base, "../../public/agents");
+const directory = join(base, "site/agents");
 const publish = process.argv.includes("--publish-docs");
 if (publish) {
 	await mkdir(join(directory, "tracking-replay"), { recursive: true });
-}
-const skill = await readFile(
-	join(base, "../../skills/tracking-replay/SKILL.md"),
-	"utf8"
-);
-const publishedSkill = join(directory, "tracking-replay/SKILL.md");
-if (publish) {
-	await writeFile(publishedSkill, skill);
-}
-if (process.argv.includes("--check-docs")) {
-	deepStrictEqual(
-		(await readFile(publishedSkill, "utf8")).replaceAll("\r\n", "\n"),
-		skill.replaceAll("\r\n", "\n")
-	);
 }
 for (const [path, value] of Object.entries({
 	"tracking-replay": manifest,

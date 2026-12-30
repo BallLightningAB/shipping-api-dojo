@@ -44,7 +44,7 @@ The stdio server offers one read-only tool, `audit_tracking_replay`, using MCP 2
 
 ## Repeat use
 
-Keep the same verified local file for subsequent calls. Import the [client template](../../public/agents/tracking-replay/mcp.json) with an absolute path and preserve other client entries. The [agent skill](../../skills/tracking-replay/SKILL.md) covers the operating procedure. The [synthetic cases](../../public/agents/tracking-replay/scenarios.json) exercise all three decisions. Send each input separately, repeat the first and compare results. Cache only the tool definition, never a shipment verdict. No background service or telemetry is needed.
+Keep the same verified local file for subsequent calls. Import the [client template](site/agents/tracking-replay/mcp.json) with an absolute path and preserve other client entries. The [agent skill](site/agents/tracking-replay/SKILL.md) covers the operating procedure. The [synthetic cases](site/agents/tracking-replay/scenarios.json) exercise all three decisions. Send each input separately, repeat the first and compare results. Cache only the tool definition, never a shipment verdict. No background service or telemetry is needed.
 
 Modern stdio clients can start with server/discover and use per-request metadata for 2026-07-28. Older clients can still initialize with their supported version. Version 1.1.0 changes discovery and reuse. The decision rules remain at 1.0.0.
 
@@ -71,9 +71,20 @@ For contributor checks use the repository's frozen dependencies, `pnpm exec tsc 
 
 Released under the repository's AGPL-3.0 license. Include corresponding source and license when redistributing. See the repository LICENSE for terms.
 
+## Build the independent static site
+
+Copy this directory alone from a clean checkout, including the license. From that directory run `node build-site.ts` with Node 24.12.0. No install, application build, environment variables, credentials or database are needed. From the repository root the equivalent is `pnpm build:agent-site`. Run `node --test *.test.ts` for the offline distribution checks.
+
+Serve **only** `dist/site` at a separate test origin. Include the hidden `.well-known` directory. The supplied statichost.yml assumes the extracted source directory as its root. Keep the corresponding source archive with each build. The separate `dist/index.html` is a local demo.
+
+- Configure the host to apply `_headers` to every response, including directory indexes. Verify noindex on the guide, MIME types for JavaScript, JSON and Markdown, no fallback on missing files, and no tracking injection. Keep the trial private if these checks fail. Noindex does not restrict access.
+- Keep production discovery URLs pointing at shipping.apidojo.app. The app builds the same files using `node scripts/build-agent-assets.mjs`, excluding staging headers and the standalone homepage. Editorial links and download links intentionally open the existing public sites.
+- The standalone directory has no account routes, provider callbacks, Google verification or course pages. Never replace the live domain with this directory. Before a host change, preserve those routes and the existing sitemap, test both origins and rehearse rolling back to the prior deployment.
+- No host is provisioned by building. Confirm company eligibility, agreed processing terms and zero charges before staging.
+
 ## Reproduce the agent release
 
-Use Node 24.12.0 from the source checkout. In tools/tracking-replay run the following commands. The first builds the standalone file and compares the static public metadata with the source. When intentionally cutting a new release, use --publish-docs to update those files first. The archive keeps the public/agents and skills directories beside tools so the release checks work offline.
+Use Node 24.12.0 from the source checkout. In tools/tracking-replay run the following commands. The first builds the standalone file and compares the static public metadata with the source. When intentionally cutting a new release, use --publish-docs to update those files first. In this checkout all required documents live in site/. If editing the skill, keep the repository copy under skills/tracking-replay identical. The older v1.1.0 release archive retains its original layout.
 
 ```sh
 node release.ts --check-docs

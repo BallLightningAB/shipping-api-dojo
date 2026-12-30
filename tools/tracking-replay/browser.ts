@@ -1,6 +1,8 @@
-import { parseInput } from "../../../tools/tracking-replay/audit.ts";
-import example from "../../../tools/tracking-replay/example.json";
-import { inputSchema } from "../../../tools/tracking-replay/schema.ts";
+import { parseInput } from "./audit.ts";
+import { inputSchema } from "./schema.ts";
+import scenarios from "./site/agents/tracking-replay/scenarios.json" with {
+	type: "json",
+};
 
 function checkBatch(input: unknown) {
 	try {
@@ -52,13 +54,19 @@ async function register() {
 	}
 }
 
-const button = document.getElementById("run-example");
 const result = document.getElementById("example-result");
-if (button && result) {
-	button.hidden = false;
-	button.addEventListener("click", () => {
-		result.textContent = JSON.stringify(checkBatch(example), null, 2);
-		result.hidden = false;
-	});
+for (const [i, id] of ["run-example", "run-late", "run-conflict"].entries()) {
+	const button = document.getElementById(id);
+	if (button && result) {
+		button.hidden = false;
+		button.addEventListener("click", () => {
+			result.textContent = JSON.stringify(
+				checkBatch(scenarios[i].input),
+				null,
+				2
+			);
+			result.hidden = false;
+		});
+	}
 }
 register();
