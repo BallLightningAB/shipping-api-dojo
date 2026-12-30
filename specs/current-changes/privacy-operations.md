@@ -1,0 +1,30 @@
+# Privacy operations for Shipping API Dojo
+
+Reviewed 30 December 2026. [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50) records verification and unresolved approvals. Keep personal data, tokens, signed contracts and correspondence out of GitHub. The operator is Ball Lightning AB. A monitored support mailbox and a backup owner still need confirmation.
+
+## Handling a rights request
+
+1. Record the date, case reference, request scope and responsible operator in a restricted register. Use info@balllightning.cloud for intake. Verify identity proportionately using an existing account channel. Never ask for passwords, raw tracking data or a full identity document by default.
+2. Respond within one month. If an extension is justified, give the reasons within the first month. Explain any refusal, applicable complaint rights and route to judicial review. [EDPB guidance](https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en) covers deadlines, identity checks and notifying recipients.
+3. Identify the exact account and any verified previous addresses, subscription references and email provider IDs. Review the export, support messages, practice seeds, certificates, source accounts and delivery or billing events with missing user IDs. Match legacy records by verified references, including nested metadata. Never use a partial name or an email substring. Check verification records separately, including reset and magic-link formats. Revoke active sessions and invalidate account recovery links at the approved point in the process.
+4. Review open subscriptions, pending callbacks, disputes, suppression requirements and legal holds first. Identify each retained record, basis, access restrictions, review date and owner. Preserve legally required financial evidence. Escalate ambiguous links and shared addresses. Require a reviewed case-specific selection before deletion. Neither a support request nor this drill authorizes an automatic purge.
+5. For an approved erasure, preview row counts, review intended changes with a second operator, use a transaction and roll back on any unexpected count or unrelated change. Handle progress, merge snapshots, credentials, entitlements, certificates, unlinked verification and event rows explicitly. Only account, session and practice seed rows cascade from the user. Confirm closure across recipients and processors where applicable. Explain browser-local reset separately.
+6. Verify account access is revoked and no eligible rows remain. Check queued retries cannot recreate erased links. Record residual holds and backup expiry. After any restore, reapply approved erasures before restoring access. Communicate the outcome privately and retain only necessary case evidence.
+
+## Executable rehearsal
+
+Run `pnpm exec vitest run --config vitest.config.ts src/lib/account/privacy-rehearsal.test.ts`. This creates an in-memory PostgreSQL database from the repository migrations, with a target and a control. It simulates a held invoice tied to the target subscription, checks all current application tables after two requests and restores the baseline. The test only uses synthetic IDs. It neither contacts processors nor exercises a live deletion service. The callback tests use synthetic signed deliveries, real signature verifiers, mocked email and diagnostics, and local database writes. Do not copy fixture SQL into production.
+
+## Retention and transfers
+
+| Service | Evidence and scope | Still required |
+| --- | --- | --- |
+| Static auditor | Browser inputs run locally. A hosting provider still sees requests. The operator of the calling agent may handle inputs. | Keep inputs redacted and verify host headers and logs. |
+| Vercel | Frankfurt function execution confirmed. [Runtime logs](https://vercel.com/docs/logs/runtime) show a one-hour Hobby window. The [published DPA](https://vercel.com/legal/dpa) names Pro and Enterprise. | Obtain applicable agreement and confirm company eligibility, actual retention, other logs, access and transfer safeguards. |
+| Neon | Project metadata confirmed AWS Frankfurt and 21,600 seconds of restore history. [History window](https://neon.com/docs/postgres/backup-restore/history-window) describes point-in-time recovery. | Verify provider backup expiry and processing terms separately. Session expiry and recovery windows do not delete stored rows. |
+| Resend | [GDPR information](https://resend.com/security/gdpr) describes US processing, SCCs, DPF, a DPA at signup, 30 days for messages and logs on standard plans, and seven days for backups. Individual sent messages expire on schedule. | Confirm account plan, controller entity, executed copy, suppression and inbox scope. Replace or retire before an EU-only claim. |
+| Creem | [Privacy policy §5](https://www.creem.io/privacy) gives 3.5 years after termination for contracts, seven years for accounting and generally five years after the relationship for due diligence. | Identify controller and processor roles by purpose. Independently document any local accounting obligations. |
+| Sentry | Server diagnostics configured. Callback exceptions use fixed messages. [Data processing terms](https://docs.sentry.io/security-legal-pii/security/terms/). | Confirm organization region, plan, retention, filtering and agreement. Test other diagnostic paths before wider activation. |
+| Static EU staging | [Hobby limits](https://www.statichost.eu/faq/) trigger contact. The [DPA](https://www.statichost.eu/dpa/) requires signatures. | Keep the trial local pending company approval, a €0 ceiling, processing terms and review of subprocessors. |
+
+The app retains structured delivery and billing records in its own database. New rows omit nested provider payloads. Existing records need a separate restricted review and lawful retention schedule. No historical deletion, automatic expiry job or legal approval has been performed. Keep the authenticated production export check deferred. Keep the canonical hostname, rights contacts and all callback paths live during any staging work.

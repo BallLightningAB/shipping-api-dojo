@@ -1,4 +1,7 @@
 import { Resend } from "resend";
+import { z } from "zod";
+
+const mailbox = z.email().max(254);
 
 export interface ResendWebhookEvent {
 	created_at?: string;
@@ -84,10 +87,9 @@ export function extractResendEmailFields(event: ResendWebhookEvent): {
 } {
 	const data = getObject(event.data);
 	const tags = getObject(data?.tags);
-	const recipient =
-		getString(data, "to") ??
-		getString(data, "email") ??
-		"unknown@unknown.invalid";
+	const to = data?.to ?? data?.email;
+	const single = Array.isArray(to) && to.length === 1 ? to[0] : to;
+	const recipient = mailbox.safeParse(single).data ?? "";
 
 	return {
 		occurredAt: event.created_at ? new Date(event.created_at) : new Date(),

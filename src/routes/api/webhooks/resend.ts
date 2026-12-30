@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getAuthEnv } from "@/lib/auth/env";
 import { getDb } from "@/lib/db/client";
-import { emailEvents } from "@/lib/db/schema";
+import { emailEvents, user } from "@/lib/db/schema";
 import {
 	extractResendEmailFields,
 	isTrackedResendEventType,
@@ -18,13 +18,9 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 			POST: async ({ request }) => {
 				try {
 					return await handleResendWebhook(request);
-				} catch (error) {
-					// Resend retries non-2xx responses, so failing silently would cause
-					// re-delivery and hide real errors. Mirror the creem webhook
-					// pattern: log through captureException so Sentry surfaces the
-					// failure once a DSN is configured, then return 500 to preserve
-					// Resend's built-in retry behavior.
-					captureException(error, {
+				} catch {
+					// Don't send untrusted bodies or driver errors to logs or diagnostics.
+					captureException(new Error("Resend webhook processing failed"), {
 						operation: "resend_webhook",
 						route: "/api/webhooks/resend",
 					});
@@ -37,10 +33,12 @@ export const Route = createFileRoute("/api/webhooks/resend")({
 
 async function handleResendWebhook(request: Request) {
 	const env = getAuthEnv();
+	if (!env.RESEND_WEBHOOK_SECRET?.trim()) {
+		return new Response("Webhook unavailable", { status: 503 });
+	}
 	const payload = await request.text();
 
 	if (
-		env.RESEND_WEBHOOK_SECRET &&
 		!verifyResendWebhookSignature({
 			headers: request.headers,
 			payload,
@@ -59,16 +57,18 @@ async function handleResendWebhook(request: Request) {
 	}
 
 	const fields = extractResendEmailFields(event);
+	const providerEventId =
+		fields.providerEventId || request.headers.get("svix-id");
 	const db = getDb();
 
-	if (fields.providerEventId) {
+	if (providerEventId) {
 		const [existingEvent] = await db
 			.select({ id: emailEvents.id })
 			.from(emailEvents)
 			.where(
 				and(
 					eq(emailEvents.provider, "resend"),
-					eq(emailEvents.providerEventId, fields.providerEventId),
+					eq(emailEvents.providerEventId, providerEventId),
 					eq(emailEvents.eventType, event.type)
 				)
 			)
@@ -82,14 +82,25 @@ async function handleResendWebhook(request: Request) {
 		}
 	}
 
+	// A provider tag alone is insufficient to expose an address in someone's export.
+	const [owner] =
+		fields.userId && fields.recipient
+			? await db
+					.select({ id: user.id })
+					.from(user)
+					.where(
+						and(eq(user.id, fields.userId), eq(user.email, fields.recipient))
+					)
+					.limit(1)
+			: [];
 	await db.insert(emailEvents).values({
 		eventType: event.type,
 		occurredAt: fields.occurredAt,
-		payload: event,
+		payload: {},
 		provider: "resend",
-		providerEventId: fields.providerEventId,
+		providerEventId,
 		recipient: fields.recipient,
-		userId: fields.userId,
+		userId: owner?.id ?? null,
 	});
 
 	return new Response(JSON.stringify({ ok: true }), {

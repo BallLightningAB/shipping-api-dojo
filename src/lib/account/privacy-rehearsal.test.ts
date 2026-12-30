@@ -1,0 +1,262 @@
+import { createHmac } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	beforeEach,
+	expect,
+	it,
+	vi,
+} from "vitest";
+import { schema } from "@/lib/db/schema";
+import "@/routes/api/webhooks/creem";
+import "@/routes/api/webhooks/resend";
+
+// Never import the production client or accept a connection string here.
+const pg = new PGlite();
+const db = drizzle(pg);
+const secret = Buffer.from("synthetic webhook fixture only").toString("base64");
+const recipient = "target@example.invalid";
+
+type Handler = (arg: { request: Request }) => Promise<Response>;
+const state = vi.hoisted(() => ({
+	posts: new Map<string, Handler>(),
+	capture: vi.fn(),
+	email: vi.fn(),
+}));
+vi.mock("@tanstack/react-router", () => ({
+	createFileRoute:
+		(path: string) =>
+		(options: { server: { handlers: { POST: Handler } } }) => {
+			state.posts.set(path, options.server.handlers.POST);
+			return options;
+		},
+}));
+vi.mock("@/lib/db/client", () => ({ getDb: () => db }));
+vi.mock("@/lib/observability/logger", () => ({
+	captureException: state.capture,
+}));
+vi.mock("@/lib/email/lifecycle", () => ({
+	sendSubscriptionConfirmationEmail: state.email,
+	sendPaymentFailureEmail: state.email,
+	sendSubscriptionCancellationEmail: state.email,
+}));
+
+function post(provider: string, body: string, headers: Record<string, string>) {
+	const path = `/api/webhooks/${provider}`;
+	const handler = state.posts.get(path);
+	if (!handler) {
+		throw new Error("Missing test handler");
+	}
+	return handler({
+		request: new Request(new URL(path, "https://test.invalid"), {
+			body,
+			method: "POST",
+			headers,
+		}),
+	});
+}
+
+function emailRequest(id: string, to: string[], suffix = "") {
+	const body = JSON.stringify({
+		type: "email.bounced",
+		data: {
+			to,
+			subject: "private subject",
+			tags: { userId: "target" },
+			bounce: { message: "private body" },
+		},
+	});
+	const timestamp = Math.floor(Date.now() / 1000).toString();
+	const signature = createHmac("sha256", Buffer.from(secret, "base64"))
+		.update(`${id}.${timestamp}.${body}`)
+		.digest("base64");
+	return post("resend", body + suffix, {
+		"svix-id": id,
+		"svix-timestamp": timestamp,
+		"svix-signature": `v1,${signature}`,
+	});
+}
+
+function billingRequest(id: string, status: string) {
+	const body = JSON.stringify({
+		id,
+		type: "subscription.updated",
+		data: {
+			metadata: { userId: "target" },
+			customer: { email: recipient },
+			subscription: { id: "sub-1", product_id: "monthly", status },
+		},
+	});
+	return post("creem", body, {
+		"x-creem-signature": createHmac("sha256", secret)
+			.update(body)
+			.digest("hex"),
+	});
+}
+
+beforeAll(async () => {
+	await migrate(db, { migrationsFolder: "drizzle" });
+	await db.insert(schema.user).values([
+		{ id: "target", name: "Test", email: recipient },
+		{ id: "control", name: "Control", email: "control@example.invalid" },
+	]);
+}, 30_000);
+beforeEach(async () => {
+	vi.stubEnv("APP_BASE_URL", "https://test.invalid");
+	vi.stubEnv("BETTER_AUTH_URL", "https://test.invalid");
+	vi.stubEnv("BETTER_AUTH_SECRET", secret);
+	vi.stubEnv("RESEND_FROM_EMAIL", "test@example.invalid");
+	vi.stubEnv("RESEND_API_KEY", "re_fixture");
+	vi.stubEnv("RESEND_WEBHOOK_SECRET", `whsec_${secret}`);
+	vi.stubEnv("CREEM_WEBHOOK_SECRET", secret);
+	vi.stubEnv("CREEM_PRO_ANNUAL_PRODUCT_ID", "annual");
+	vi.stubEnv("CREEM_PRO_MONTHLY_PRODUCT_ID", "monthly");
+	vi.stubEnv("CREEM_API_KEY", "fixture");
+	await pg.exec("BEGIN");
+});
+afterEach(async () => {
+	await pg.exec("ROLLBACK");
+	vi.unstubAllEnvs();
+	vi.clearAllMocks();
+});
+afterAll(async () => {
+	await pg.close();
+});
+
+it("refuses unsigned, modified or unconfigured delivery events without writing", async () => {
+	expect((await post("resend", "{}", {})).status).toBe(401);
+	expect((await emailRequest("msg-1", [recipient], " ")).status).toBe(401);
+	vi.stubEnv("RESEND_WEBHOOK_SECRET", undefined);
+	expect((await emailRequest("msg-1", [recipient])).status).toBe(503);
+	expect(await db.select().from(schema.emailEvents)).toEqual([]);
+	expect(state.capture).not.toHaveBeenCalled();
+});
+it("keeps a single verified delivery reference on retry and checks ownership before export", async () => {
+	for (const address of [recipient, "different@example.invalid"]) {
+		expect((await emailRequest("msg-1", [address])).status).toBe(200);
+	}
+	await emailRequest("msg-2", ["other@example.invalid"]);
+	await emailRequest("msg-3", [recipient, "other@example.invalid"]);
+	const rows = await db
+		.select()
+		.from(schema.emailEvents)
+		.orderBy(schema.emailEvents.id);
+	expect(rows).toHaveLength(3);
+	expect(rows[0]).toMatchObject({
+		providerEventId: "msg-1",
+		recipient,
+		userId: "target",
+		payload: {},
+	});
+	expect(rows[1]).toMatchObject({ userId: null, payload: {} });
+	expect(rows[2]).toMatchObject({ userId: null, recipient: "", payload: {} });
+	expect(JSON.stringify(rows)).not.toContain("private");
+});
+it("applies subscription changes and retries without copying billing payloads", async () => {
+	expect((await post("creem", "{}", {})).status).toBe(401);
+	for (const [id, status] of [
+		["evt-1", "active"],
+		["evt-2", "canceled"],
+		["evt-2", "canceled"],
+	]) {
+		expect((await billingRequest(id, status)).status).toBe(200);
+	}
+	const rows = await db.select().from(schema.billingEvents);
+	expect(rows).toHaveLength(2);
+	for (const row of rows) {
+		expect(row).toMatchObject({ payload: {}, subscriptionId: "sub-1" });
+		expect(row.processedAt).toBeInstanceOf(Date);
+	}
+	const [sub] = await db.select().from(schema.subscriptions);
+	expect(sub).toMatchObject({
+		id: "sub-1",
+		status: "canceled",
+		planKey: "pro_monthly",
+		rawPayload: {},
+	});
+	expect(state.email).toHaveBeenCalledTimes(1);
+	expect(state.capture).not.toHaveBeenCalled();
+});
+it("reports failures without sending raw callback content to diagnostics", async () => {
+	const marker = "private-message-content";
+	const response = await post("creem", marker, {
+		"x-creem-signature": createHmac("sha256", secret)
+			.update(marker)
+			.digest("hex"),
+	});
+	expect(response.status).toBe(500);
+	expect(state.capture).toHaveBeenCalledWith(
+		new Error("Creem webhook processing failed"),
+		expect.objectContaining({ operation: "creem_webhook" })
+	);
+	expect(await response.text()).not.toContain(marker);
+});
+
+// Synthetic drill only. No account management endpoint executes this procedure.
+async function seedDrill() {
+	await pg.exec(`
+INSERT INTO account (id,account_id,provider_id,user_id) SELECT id,id,'credential',id FROM "user";
+INSERT INTO session (id,token,user_id,expires_at) SELECT id,'session-'||id,id,now() FROM "user";
+INSERT INTO verification (id,identifier,value,expires_at) SELECT id,'reset-'||id,id,now() FROM "user";
+INSERT INTO verification (id,identifier,value,expires_at) SELECT 'magic-'||id,'magic-'||id,json_build_object('email',email)::text,now() FROM "user";
+INSERT INTO practice_seeds (id,user_id,surface,scope,seed) SELECT id,id,'lesson','demo',1 FROM "user";
+INSERT INTO user_progress (user_id,progress_json) SELECT id,'{}' FROM "user";
+INSERT INTO user_entitlements (user_id) SELECT id FROM "user";
+INSERT INTO progress_merge_events (user_id,merge_strategy,local_snapshot,result_snapshot) SELECT id,'merge','{}','{}' FROM "user";
+INSERT INTO certificates (id,user_id,certificate_type,credential_id) SELECT id,id,'demo',id FROM "user";
+INSERT INTO subscriptions (id,user_id,status,plan_key,product_id,raw_payload) SELECT 'sub-'||id,id,'canceled','pro_monthly','monthly','{}' FROM "user";
+INSERT INTO billing_events (id,event_type,subscription_id,payload) SELECT 'evt-'||id,'subscription.updated','sub-'||id,'{}' FROM "user";
+INSERT INTO email_events (event_type,recipient,payload) SELECT 'email.delivered',email,'{}' FROM "user";
+INSERT INTO billing_events (id,event_type,subscription_id,payload) VALUES ('hold-1','invoice.paid','sub-target','{}');
+`);
+}
+async function snapshot() {
+	const rows = await pg.query<{ tablename: string }>(
+		"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename"
+	);
+	const records: Record<string, string[]> = {};
+	for (const { tablename } of rows.rows) {
+		const result = await pg.query<{ data: string }>(
+			`SELECT to_jsonb(fixture)::text AS data FROM "${tablename}" fixture ORDER BY data`
+		);
+		records[tablename] = result.rows.map((row) => row.data);
+	}
+	return records;
+}
+it("rehearses manual erasure, financial hold, repeat request and rollback with two synthetic identities", async () => {
+	await seedDrill();
+	const baseline = await snapshot();
+	expect(Object.keys(baseline)).toHaveLength(Object.keys(schema).length);
+	const expected: Record<string, string[]> = {};
+	for (const [name, rows] of Object.entries(baseline)) {
+		const control = rows.filter(
+			(row) => row.includes("control") || row.includes("hold-1")
+		);
+		expect(control.some((row) => row.includes("control"))).toBe(true);
+		expect(rows.length - control.length).toBe(name === "verification" ? 2 : 1);
+		expected[name] = control;
+	}
+	expect(expected.billing_events).toHaveLength(2);
+	await pg.exec("SAVEPOINT rehearsal");
+	for (const _attempt of [1, 2]) {
+		// Exact fixture identifiers only. Production requires individual ownership and hold review.
+		await pg.exec(`
+ DELETE FROM verification WHERE id IN ('target','magic-target');
+ DELETE FROM billing_events WHERE id <> 'hold-1' AND subscription_id IN (SELECT id FROM subscriptions WHERE user_id='target');
+ DELETE FROM subscriptions WHERE user_id='target';
+ DELETE FROM email_events WHERE recipient='target@example.invalid';
+ DELETE FROM user_entitlements WHERE user_id='target';
+ DELETE FROM user_progress WHERE user_id='target';
+ DELETE FROM progress_merge_events WHERE user_id='target';
+ DELETE FROM certificates WHERE user_id='target';
+ DELETE FROM "user" WHERE id='target';
+ `);
+		expect(await snapshot()).toEqual(expected);
+	}
+	await pg.exec("ROLLBACK TO SAVEPOINT rehearsal");
+	expect(await snapshot()).toEqual(baseline);
+});

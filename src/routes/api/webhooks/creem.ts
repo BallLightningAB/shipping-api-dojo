@@ -45,13 +45,9 @@ export const Route = createFileRoute("/api/webhooks/creem")({
 			POST: async ({ request }) => {
 				try {
 					return await handleCreemWebhook(request);
-				} catch (error) {
-					// Webhook handlers must not swallow errors silently: Creem retries
-					// non-2xx responses, and without captureException a transient DB
-					// failure would disappear from the only process output. Returning
-					// 500 keeps Creem's retry behavior intact while the error still
-					// reaches Sentry once a DSN is configured.
-					captureException(error, {
+				} catch {
+					// Driver errors can include SQL parameters and incoming customer data.
+					captureException(new Error("Creem webhook processing failed"), {
 						operation: "creem_webhook",
 						route: "/api/webhooks/creem",
 					});
@@ -96,20 +92,22 @@ async function handleCreemWebhook(request: Request) {
 		});
 	}
 
-	if (!existingEvent) {
-		await db.insert(billingEvents).values({
-			eventType: event.type,
-			id: event.id,
-			payload: event,
-			provider: "creem",
-		});
-	}
-
 	const fields = extractSubscriptionFields(event, {
 		annualProductId: creemEnv.CREEM_PRO_ANNUAL_PRODUCT_ID,
 		enterpriseProductId: creemEnv.CREEM_ENTERPRISE_PRODUCT_ID,
 		monthlyProductId: creemEnv.CREEM_PRO_MONTHLY_PRODUCT_ID,
 	});
+
+	if (!existingEvent) {
+		await db.insert(billingEvents).values({
+			eventType: event.type,
+			id: event.id,
+			// The non-null JSON column remains for compatibility. Avoid duplicating provider data.
+			payload: {},
+			subscriptionId: fields.subscriptionId,
+			provider: "creem",
+		});
+	}
 
 	if (
 		fields.userId &&
@@ -124,7 +122,7 @@ async function handleCreemWebhook(request: Request) {
 				planKey: fields.planKey,
 				productId: resolveProductIdForPlanKey(fields.planKey, creemEnv),
 				provider: "creem",
-				rawPayload: event,
+				rawPayload: {},
 				status: fields.status,
 				userId: fields.userId,
 			})
@@ -134,7 +132,6 @@ async function handleCreemWebhook(request: Request) {
 					planKey: fields.planKey,
 					productId: resolveProductIdForPlanKey(fields.planKey, creemEnv),
 					provider: "creem",
-					rawPayload: event,
 					status: fields.status,
 					updatedAt: new Date(),
 					userId: fields.userId,

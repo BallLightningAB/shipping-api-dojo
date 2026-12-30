@@ -30,6 +30,18 @@ describe("Resend webhook parsing", () => {
 		expect(fields.userId).toBe("user_123");
 	});
 
+	it("does not copy recipient lists or free text into the delivery record", () => {
+		for (const to of [
+			["a@example.invalid", "b@example.invalid"],
+			"a@example.invalid, b@example.invalid",
+			"private note",
+		]) {
+			expect(
+				extractResendEmailFields({ type: "email.delivered", data: { to } })
+					.recipient
+			).toBe("");
+		}
+	});
 	it("rejects webhook verification when svix headers are missing", () => {
 		const isValid = verifyResendWebhookSignature({
 			headers: new Headers(),
