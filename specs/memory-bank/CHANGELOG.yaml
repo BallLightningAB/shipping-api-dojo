@@ -1,8 +1,20 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.24"
+    version: "1.4.1.25"
     commit: pending
     status: prepared
+    title: "chore(search): publish Google Search Console verification file"
+    details: |-
+      Serve the company account's public ownership file on the HTTPS site.
+      Keep it available across hosting changes. Record the previous release
+      checks and distinguish ownership, submission and actual indexing.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.24"
+    commit: 1e37bb8583dfabc9efb4d817d13f00a0a2d84b72
+    status: committed
     title: "fix(privacy): minimize public data collection and document repeat agent audits"
     details: |-
       Serve fonts locally, disable browser diagnostics by default, avoid
