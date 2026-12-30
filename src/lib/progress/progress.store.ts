@@ -14,6 +14,28 @@ export const progressStore = new Store<ProgressData>({ ...DEFAULT_PROGRESS });
 
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let hasHydrated = false;
+let applyingStoredState: "read" | "reset" | null = null;
+export function isApplyingStoredProgress() {
+	return applyingStoredState === "read";
+}
+
+// Store subscribers run synchronously. Reads and cross-tab updates must never echo.
+export function applyStoredProgress(
+	data: ProgressData,
+	source: "read" | "reset" = "read"
+) {
+	if (saveTimeout) {
+		clearTimeout(saveTimeout);
+		saveTimeout = null;
+	}
+	applyingStoredState = source;
+	try {
+		progressStore.setState(() => ({ ...data }));
+	} finally {
+		applyingStoredState = null;
+	}
+}
+
 const noop = () => undefined;
 
 function debouncedSave(data: ProgressData) {
@@ -26,7 +48,9 @@ function debouncedSave(data: ProgressData) {
 }
 
 progressStore.subscribe(() => {
-	debouncedSave(progressStore.state);
+	if (!applyingStoredState) {
+		debouncedSave(progressStore.state);
+	}
 });
 
 export function hydrateProgress() {
@@ -35,7 +59,7 @@ export function hydrateProgress() {
 	}
 
 	const data = parseProgress(loadProgress());
-	progressStore.setState((prev) => ({ ...prev, ...data }));
+	applyStoredProgress(data);
 	hasHydrated = true;
 }
 
@@ -49,10 +73,14 @@ export function setupCrossTabSync() {
 			return;
 		}
 
+		if (e.key === null || (e.key === STORAGE_KEY && e.newValue === null)) {
+			applyStoredProgress(DEFAULT_PROGRESS);
+			return;
+		}
 		if (e.key === STORAGE_KEY && e.newValue) {
 			try {
 				const parsed = parseProgress(JSON.parse(e.newValue));
-				progressStore.setState((prev) => ({ ...prev, ...parsed }));
+				applyStoredProgress(parsed);
 			} catch {
 				// ignore malformed data from other tabs
 			}

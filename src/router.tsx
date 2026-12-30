@@ -8,7 +8,8 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
 	const router = createRouter({
 		routeTree,
-		scrollRestoration: true,
+		// Avoid persisting navigation positions to sessionStorage on page exit.
+		scrollRestoration: false,
 		defaultPreloadStaleTime: 0,
 		defaultStructuralSharing: true,
 		defaultPreload: "intent",

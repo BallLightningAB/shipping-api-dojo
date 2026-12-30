@@ -1,5 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
-
 import { normalizeHttpUrl } from "../url/http-url";
 
 export interface StorefrontPlanConfig {
@@ -27,7 +25,3 @@ export function readStorefrontPlanConfig(
 		},
 	};
 }
-
-export const getStorefrontPlanConfig = createServerFn({
-	method: "GET",
-}).handler(async () => readStorefrontPlanConfig());

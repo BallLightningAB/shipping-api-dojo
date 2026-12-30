@@ -4,6 +4,7 @@
 
 ## Shipment tracking webhook replay
 
+- [Repeat a tracking audit and report exact decisions, reasons and evidence](https://shipping.apidojo.app/agents/tracking-replay.html#recurring)
 - [Worked examples of late tracking scans, retries and conflicting event IDs](https://shipping.apidojo.app/agents/tracking-replay.html#examples)
 - [Agent Skills Discovery index](https://shipping.apidojo.app/.well-known/agent-skills/index.json)
 - [Offline command-line use](https://shipping.apidojo.app/agents/tracking-replay.html#cli)

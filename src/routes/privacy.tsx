@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	privacyOverviewSections,
@@ -39,9 +39,9 @@ function PrivacyPolicyPage() {
 				</p>
 				<h1>Privacy Policy</h1>
 				<p className="max-w-3xl text-lg text-muted-foreground">
-					This policy describes how Shipping API Dojo handles anonymous browser
-					progress, signed-in account data, subscription records, and
-					transactional email for the hosted product at shipping.apidojo.app.
+					Updated 30 December 2026. The tracking replay tool checks events
+					locally. This notice covers page requests, learning progress, accounts
+					and support at shipping.apidojo.app.
 				</p>
 			</div>
 
@@ -52,8 +52,9 @@ function PrivacyPolicyPage() {
 					</CardHeader>
 					<CardContent className="space-y-3 text-sm text-muted-foreground">
 						<p>
-							Shipping API Dojo is operated by Ball Lightning AB. Privacy and
-							support requests currently route through{" "}
+							Ball Lightning AB, Mölndal, Sweden (559406-1896, VAT
+							SE559406189601), is the data controller. Privacy and support
+							requests currently route through{" "}
 							<a
 								className="text-bl-red hover:underline"
 								href={`mailto:${SUPPORT_EMAIL}`}
@@ -63,26 +64,29 @@ function PrivacyPolicyPage() {
 							.
 						</p>
 						<p>
-							This remains the manual request path for access, export, and
-							deletion handling until dedicated account tooling is expanded.
+							Please send only what we need to identify the account or request.
+							Never email passwords, tracking numbers or raw webhooks.
 						</p>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Current tracking position</CardTitle>
+						<CardTitle>Agent and browser tools</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-3 text-sm text-muted-foreground">
 						<p>
-							The current issue-12 implementation assumes no analytics,
-							remarketing pixels, session replay tooling, or other optional
-							tracking identifiers are enabled.
+							The{" "}
+							<a className="underline" href="/agents/tracking-replay.html">
+								tracking auditor
+							</a>{" "}
+							runs in the page or locally on your device. It does not send audit
+							inputs to us or save them in site storage. Loading the page still
+							makes a web request.
 						</p>
 						<p>
-							That is why the product can currently rely on necessary
-							auth/session and requested-service storage without a consent
-							banner. If optional tracking is introduced later, this position
-							must be revisited.
+							Your agent, browser and chat provider may keep their own history.
+							Use synthetic data or redact locally first. Temporary references
+							may still be personal data. Keep inputs out of URLs.
 						</p>
 					</CardContent>
 				</Card>
@@ -116,17 +120,22 @@ function PrivacyPolicyPage() {
 				<div className="prose prose-cream max-w-none">
 					<ul>
 						<li>
-							Provide the learning product and keep requested features working.
+							<strong>Contract (GDPR Art. 6(1)(b)).</strong> We use the account
+							details you supply, sign-in messages, progress and applicable
+							subscription details to deliver features you request. Without the
+							required email address we cannot provide an account. Public tools
+							work without one.
 						</li>
-						<li>Authenticate signed-in users and secure account access.</li>
-						<li>Persist signed-in progress across sessions and devices.</li>
 						<li>
-							Reflect subscription and entitlement state for paid features.
+							<strong>Legitimate interests (Art. 6(1)(f)).</strong> We use
+							request metadata, error reports, delivery events and support
+							correspondence to operate and secure the site, investigate faults,
+							answer questions and prevent abuse.
 						</li>
-						<li>Send transactional account and billing email.</li>
 						<li>
-							Prevent abuse, investigate incidents, and meet legal, accounting,
-							or fraud-prevention obligations.
+							<strong>Legal obligations (Art. 6(1)(c)).</strong> We handle
+							privacy requests and keep records required by accounting and tax
+							law.
 						</li>
 					</ul>
 				</div>
@@ -141,9 +150,16 @@ function PrivacyPolicyPage() {
 							inside the product.
 						</li>
 						<li>
-							<strong>Hosted database infrastructure</strong> stores account,
-							progress, entitlement, billing-event, and email-event records used
-							by the product.
+							<strong>Vercel</strong> delivers pages and runs the app. Requests
+							can include your IP address, URL, time and browser information.
+							Server errors may generate diagnostic reports through{" "}
+							<strong>Sentry</strong>. Browser diagnostics are disabled by
+							default.
+						</li>
+						<li>
+							<strong>Neon (Frankfurt)</strong> stores account, progress,
+							entitlement, billing-event, and email-event records used by the
+							product.
 						</li>
 						<li>
 							<strong>Creem</strong> handles subscriptions and payment-provider
@@ -154,6 +170,13 @@ function PrivacyPolicyPage() {
 							webhook event reporting.
 						</li>
 					</ul>
+					<p>
+						Hosting, support, diagnostics, billing or email providers may
+						process information outside the EEA, including in the United States.
+						A European database alone does not determine where all processing
+						occurs. Contact us for the countries, applicable transfer safeguards
+						and how to obtain a copy.
+					</p>
 				</div>
 			</section>
 
@@ -194,6 +217,17 @@ function PrivacyPolicyPage() {
 						<a href={privacyMailto}>{SUPPORT_EMAIL}</a>. Deletion requests are
 						currently handled manually because account data can span auth,
 						progress, subscriptions, billing events, and email-event records.
+					</p>
+					<p>
+						You may also request restriction or portability where applicable,
+						object to processing based on legitimate interests and withdraw any
+						consent for future processing. We may need to verify your identity.
+						We normally respond within one month and will explain any lawful
+						extension within that month. You can complain to{" "}
+						<a className="underline" href="https://www.imy.se/en/">
+							Sweden’s privacy authority IMY
+						</a>{" "}
+						or your local supervisory authority.
 					</p>
 					<p>
 						Some records may need to be retained even after a deletion request

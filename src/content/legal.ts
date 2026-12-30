@@ -2,9 +2,9 @@ export const SUPPORT_EMAIL = "info@balllightning.cloud";
 export const SUPPORT_CONTACT_LABEL = "Ball Lightning AB support";
 
 export interface DisclosureCard {
-	title: string;
-	summary: string;
 	details: string[];
+	summary: string;
+	title: string;
 }
 
 export interface StorageDisclosureItem {
@@ -18,15 +18,15 @@ export interface StorageDisclosureItem {
 
 export interface RetentionSummaryItem {
 	category: string;
-	retention: string;
 	notes: string[];
+	retention: string;
 }
 
 export interface ConsentTriggerItem {
-	trigger: string;
 	examples: string[];
-	whyItChangesThePosition: string;
 	requiredAction: string;
+	trigger: string;
+	whyItChangesThePosition: string;
 }
 
 export const privacyOverviewSections: DisclosureCard[] = [
@@ -35,8 +35,8 @@ export const privacyOverviewSections: DisclosureCard[] = [
 		summary:
 			"When you use the public learning product without signing in, progress stays in your current browser storage.",
 		details: [
-			"We store anonymous lesson, drill, XP, streak, and scenario progress in browser localStorage.",
-			"This data stays on the device and browser profile you are using unless you export, import, reset, or clear browser storage.",
+			"We store local lesson, drill, XP, streak, and scenario progress in browser localStorage.",
+			"This data stays on the device and browser profile you are using until you clear or replace it. Signing in can merge local progress with your account.",
 			"The anonymous experience does not require an account.",
 		],
 	},
@@ -53,11 +53,11 @@ export const privacyOverviewSections: DisclosureCard[] = [
 	{
 		title: "Billing and payment-provider records",
 		summary:
-			"Paid subscriptions are handled through Creem, and we store the subscription and webhook records needed to reflect billing state inside the app.",
+			"For existing subscriptions, Creem handles billing and we store the subscription and webhook records needed to reflect billing state inside the app.",
 		details: [
 			"Creem acts as the payment and subscription system for paid plans.",
 			"We receive billing events, subscription status, and plan information needed to update account entitlements and handle disputes, fraud checks, or accounting obligations.",
-			"We do not use this repository as a credit-card vault. Payment-card handling stays with the payment provider.",
+			"Payment-card handling stays with the payment provider.",
 		],
 	},
 	{
@@ -80,7 +80,7 @@ export const browserStorageItems: StorageDisclosureItem[] = [
 		required: "Yes. This is part of the progress feature you requested.",
 		retention:
 			"Until you reset/import progress, clear browser storage, or your browser removes it.",
-		when: "When you use lessons, drills, or scenarios without signing in, and also as the local cache that can later be merged into an account.",
+		when: "When you record or import progress, migrate existing progress or sync a signed-in account. A fresh public page visit does not create a progress record.",
 		where: "Browser localStorage key `shipping-api-dojo-progress`.",
 	},
 	{
@@ -103,7 +103,7 @@ export const browserStorageItems: StorageDisclosureItem[] = [
 			"Until sign-out, cookie expiry, or browser removal, subject to the configured session lifetime.",
 		when: "When you sign in, keep a session active, reset a password, or use other account-related auth flows.",
 		where:
-			"First-party cookies issued through Better Auth on `shipping.apidojo.app` and, if enabled later, an explicitly configured subdomain cookie scope.",
+			"First-party cookies issued through Better Auth on `shipping.apidojo.app`.",
 	},
 ];
 
@@ -155,6 +155,15 @@ export const serverRecordItems: StorageDisclosureItem[] = [
 
 export const retentionSummaryItems: RetentionSummaryItem[] = [
 	{
+		category: "Requests, diagnostics and support",
+		retention:
+			"Retention depends on provider log windows, how long an incident or request takes to resolve, and any legal record-keeping duties.",
+		notes: [
+			"Support messages include your contact details and the information you choose to send.",
+			"Use the offline tool to avoid page requests during an audit.",
+		],
+	},
+	{
 		category: "Anonymous browser progress",
 		retention:
 			"Stored in your browser until you clear it, reset/import over it, or the browser removes it.",
@@ -169,7 +178,7 @@ export const retentionSummaryItems: RetentionSummaryItem[] = [
 			"Kept while the account is active and while the service needs it to provide account features.",
 		notes: [
 			"Deletion requests are handled manually in this phase so we can review linked progress, auth, billing, and support records together.",
-			"Some minimal security or backup traces may persist temporarily after a request while scheduled cleanup completes.",
+			"Some minimal security or backup traces may persist temporarily after a request until the relevant logs and backups expire.",
 		],
 	},
 	{

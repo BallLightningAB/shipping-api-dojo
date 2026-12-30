@@ -1,8 +1,22 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.23"
+    version: "1.4.1.24"
     commit: pending
     status: prepared
+    title: "fix(privacy): minimize public data collection and document repeat agent audits"
+    details: |-
+      Serve fonts locally, disable browser diagnostics by default, avoid
+      passive progress writes and prevent cross-tab echoes. Configure Frankfurt
+      functions and remove checkout links from the parked course. Expand the
+      privacy notice and link reusable audit instructions for browser agents.
+      Provider contracts and independent search inclusion remain unverified.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.23"
+    commit: 17353f210676fc4f1134cd01bb80eac860cf6c98
+    status: committed
     title: "feat(agents): expose local tracking replay to browser agents and search"
     details: |-
       Add a direct homepage link and worked examples for late, duplicate

@@ -10,7 +10,7 @@ Shipping API Dojo is a web-first, open-core learning product for shipping and ca
 
 Browser agents with WebMCP can call `audit_tracking_replay` on the [guide page](https://shipping.apidojo.app/agents/tracking-replay.html#browser). The evaluator runs on the page without transmitting input. Keep all identifiers redacted. Agents with a local shell can [use the CLI](https://shipping.apidojo.app/agents/tracking-replay.html#cli) without an MCP client.
 
-For repeated webhook audits, configure the verified server once. Use the [tracking-replay skill](skills/tracking-replay/SKILL.md) and [three synthetic cases](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json) to check duplicate, late and conflicting scans without sending shipment data to the site.
+[Save a recurring audit instruction](https://shipping.apidojo.app/agents/tracking-replay.html#recurring) for ChatGPT or configure the verified server once for repeated webhook audits. Use the [tracking-replay skill](skills/tracking-replay/SKILL.md) and [three synthetic cases](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json) to check duplicate, late and conflicting scans without sending shipment data to the site.
 
 ## Current Product State
 
@@ -31,11 +31,11 @@ The repository implements:
 - **Anonymous local progress** stored in the browser today
 - **Signed-in server-backed progress** through Better Auth and Neon/Drizzle
 - **Tier-aware gating** for premium challenge depth while keeping public educational pages crawlable
-- **Public plans page** at `/plans` with Free, Pro monthly, Pro annual, and inquiry-only Team/Enterprise messaging
+- **Public plans page** at `/plans` with free tools and existing account support
 - **Visible sign-in/account navigation** with account access and entitlement status kept in settings
 - **Server-owned practice seeds** for signed-in randomized practice flows
 - **Creem webhook-based entitlement sync** for Pro subscription state
-- **Creem Storefront CTA support** for Pro monthly and annual purchase URLs through runtime environment configuration
+- **Public checkout paused** while the course is parked. Storefront URLs are not served by the plans route.
 - **Resend transactional email plumbing** for auth and lifecycle messages
 - **Sentry-ready observability** that stays off until DSNs are configured
 
@@ -51,7 +51,7 @@ The v2 platform work is implemented and tracked in
 - Creem billing webhooks, Resend transactional email, and `shipping.apidojo.app` as the target production domain under the `apidojo.app` umbrella
 - stronger SEO-first knowledge architecture around lessons, wiki, and directory surfaces
 
-The final v2 launch-readiness slice is tracked in
+The historical v2 launch-readiness scope was tracked in
 [#36](https://github.com/BallLightningAB/shipping-api-dojo/issues/36): the
 public plans/product page, visible sign-in/account entry points, Creem
 Storefront CTAs for Pro monthly and annual products, Enterprise inquiry-only
@@ -68,7 +68,7 @@ email, observability, database, and browser flows.
   - All Free surfaces
   - Premium lesson and arena challenge rerolls
   - Advanced review-depth scenario access
-  - Available as monthly and annual Pro products in Creem
+  - Existing monthly and annual entitlement handling remains in place
 - **Enterprise inquiries**
   - Not implemented as a checkout product today
   - No Team or Enterprise plan is currently live
@@ -83,18 +83,9 @@ The two configured product IDs are both Pro products:
 - Monthly Pro: `CREEM_PRO_MONTHLY_PRODUCT_ID=prod_3jDZfwYMV4z7s0yyzLMGtp`
 - Annual Pro: `CREEM_PRO_ANNUAL_PRODUCT_ID=prod_2UKovfLiNB4uUAdlQrN2TD`
 
-Storefront URLs are intentionally separate runtime configuration from product
-IDs. Product IDs drive webhook plan resolution; public CTAs should point to
-Creem's customer-facing Storefront URLs.
+Product IDs still drive webhook plan resolution. The parked course has no public purchase flow. Review hosting terms, controller and processor obligations, checkout and consumer rights before reopening sales. The agent tool is independent of billing.
 
-```bash
-CREEM_PRO_MONTHLY_STOREFRONT_URL=https://...
-CREEM_PRO_ANNUAL_STOREFRONT_URL=https://...
-```
-
-If either Storefront URL is missing or invalid, the public `/plans` page renders
-a support-contact fallback for that Pro purchase path instead of a broken
-checkout link.
+Browser diagnostics are off by default even if a public Sentry DSN exists. Do not set `VITE_ENABLE_CLIENT_DIAGNOSTICS=true` without reviewing data flows and any required consent first. Server errors use the separate server configuration.
 
 ## Practice Seed Security
 
