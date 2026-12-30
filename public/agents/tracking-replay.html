@@ -4,7 +4,7 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>
-			Tracking webhook replay auditor for MCP agents | Shipping API Dojo
+			Shipment tracking webhook audit for MCP agents | Shipping API Dojo
 		</title>
 		<meta
 			name="description"
@@ -127,16 +127,18 @@
 			><a href="tracking-replay.json">Agent manifest · JSON</a>
 		</header>
 		<main>
-			<p class="tag">MCP / STDIO &nbsp; · &nbsp; v1.0.0 &nbsp; · &nbsp; FREE</p>
-			<h1>Tracking webhook replay auditor</h1>
+			<p class="tag">MCP / STDIO &nbsp; · &nbsp; v1.1.0 &nbsp; · &nbsp; FREE</p>
+			<h1>Shipment tracking webhook replay auditor</h1>
 			<p>
 				Use <code>audit_tracking_replay</code> to check 1–100 redacted tracking
-				events for one shipment leg against a trusted carrier snapshot. The tool
-				returns a decision, reason codes and the event references behind them.
+				events for one shipment leg against a trusted carrier snapshot. Detect
+				duplicate tracking events and out-of-order scans. If the same event ID
+				has conflicting statuses or scan times within a leg, stop for review.
+				The local MCP server returns a decision and the evidence behind it.
 			</p>
 			<nav aria-label="Distribution">
 				<a
-					href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/shipping-replay-mcp-1.0.0.mjs"
+					href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/shipping-replay-mcp-1.1.0.mjs"
 					download
 					>Download MCP server</a
 				><a href="tracking-replay/example.json">Example input</a
@@ -156,7 +158,7 @@
 					<a href="tracking-replay.json">manifest</a>
 					and the
 					<a
-						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/SHA256SUMS"
+						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/SHA256SUMS"
 						>release checksums</a
 					>. Use <code>Get-FileHash</code> on Windows or
 					<code>shasum -a 256</code>
@@ -168,7 +170,7 @@
 					and <code>late_scan</code>.
 				</li>
 			</ol>
-			<pre>node shipping-replay-mcp-1.0.0.mjs --self-test</pre>
+			<pre>node shipping-replay-mcp-1.1.0.mjs --self-test</pre>
 			<p>
 				For a client supporting local MCP servers, replace the path below with
 				the absolute path to the verified file. The client starts the process
@@ -178,7 +180,7 @@
   "mcpServers": {
     "shipping-replay": {
       "command": "node",
-      "args": ["/absolute/path/to/shipping-replay-mcp-1.0.0.mjs"]
+      "args": ["/absolute/path/to/shipping-replay-mcp-1.1.0.mjs"]
     }
   }
 }</pre>
@@ -190,7 +192,29 @@
 				with the
 				<a href="tracking-replay/report.json">expected result</a>.
 			</p>
-			<h2>Interpret the evidence</h2>
+			<h2>Reuse the tool across shipments</h2>
+			<p>
+				Keep the verified file and
+				<a href="tracking-replay/mcp.json">client configuration</a>
+				in your workspace. Replace the sample path once. Agents can follow the
+				<a href="tracking-replay/SKILL.md">replay skill</a>
+				for later cases.
+			</p>
+			<p>
+				Run the
+				<a href="tracking-replay/scenarios.json">three synthetic cases</a>
+				in one session. Pass each <code>input</code> separately and compare the
+				result with <code>expected</code>. Repeat the first case after the
+				others. Each batch is independent, even when two shipments share a scan
+				reference.
+			</p>
+			<p>
+				Clients using MCP 2026-07-28 can send <code>server/discover</code> with
+				per-request metadata. Older clients can use <code>initialize</code>.
+				Never combine return and outbound events or silently truncate a large
+				history.
+			</p>
+			<h2>Why did a delivered parcel go back in transit?</h2>
 			<p>
 				A trusted snapshot says delivered at noon. A 09:00 scan arrives twice
 				after noon. The same event ID, status and occurrence time count as a
@@ -208,7 +232,7 @@
 				<dt>review</dt>
 				<dd>
 					Stop automatic changes. An ID or timestamp conflicts, a status is
-					unknown or a scan predates its occurrence in the receipt log.
+					unknown or a receipt predates the scan.
 				</dd>
 			</dl>
 			<p>
@@ -232,12 +256,12 @@
 				</li>
 				<li>
 					<a
-						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0"
+						href="https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.1.0"
 						>Versioned downloads</a
 					>
 					and
 					<a
-						href="https://github.com/BallLightningAB/shipping-api-dojo/tree/tracking-replay-v1.0.0/tools/tracking-replay"
+						href="https://github.com/BallLightningAB/shipping-api-dojo/tree/tracking-replay-v1.1.0/tools/tracking-replay"
 						>source and instructions</a
 					>
 					under AGPL-3.0.

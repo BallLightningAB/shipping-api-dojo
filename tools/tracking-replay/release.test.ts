@@ -75,4 +75,74 @@ test("standalone MCP distribution matches the published schemas and synthetic re
 		"http://127.0.0.1:43192"
 	);
 	assert(read(`${docs}.html`).includes(manifest.download));
+
+	assert.deepEqual(json(`${docs}/mcp.json`).mcpServers["shipping-replay"], {
+		command: "node",
+		args: [`/absolute/path/to/shipping-replay-mcp-${manifest.version}.mjs`],
+	});
+	assert.equal(rows[0].result.protocolVersion, "2025-11-25");
+	const invokeBatch = (requests: object[]) =>
+		call(
+			[],
+			`${requests
+				.map((m, i) => JSON.stringify({ jsonrpc: "2.0", id: i, ...m }))
+				.join("\n")}\n`
+		)
+			.split("\n")
+			.map((line) => JSON.parse(line));
+	const protocol = "io.modelcontextprotocol/protocolVersion";
+	const _meta = {
+		[protocol]: "2026-07-28",
+		"io.modelcontextprotocol/clientCapabilities": {},
+	};
+	const discover = { method: "server/discover", params: { _meta } };
+	const [missing, unsupported, info, list] = invokeBatch([
+		{ method: "server/discover" },
+		{
+			method: "server/discover",
+			params: { _meta: { ..._meta, [protocol]: "unsupported" } },
+		},
+		discover,
+		{ method: "tools/list", params: { _meta } },
+	]);
+	assert.equal(missing.error.code, -32_602);
+	assert.equal(unsupported.error.code, -32_022);
+	assert.deepEqual(unsupported.error.data, {
+		requested: "unsupported",
+		supported: [_meta[protocol]],
+	});
+	assert.deepEqual(info.result.supportedVersions, [_meta[protocol]]);
+	assert.deepEqual(list.result.tools, [tool]);
+	for (const row of [info, list]) {
+		assert.equal(
+			row.result._meta["io.modelcontextprotocol/serverInfo"].version,
+			manifest.version
+		);
+		assert.equal(row.result.ttlMs, 300_000);
+		assert.equal(row.result.cacheScope, "public");
+	}
+	const cases = json(`${docs}/scenarios.json`);
+	const sequence = [cases[0], cases[1], cases[2], cases[0]];
+	const requests = sequence.map((c) => ({
+		method: "tools/call",
+		params: { _meta, name: manifest.name, arguments: c.input },
+	}));
+	const results = invokeBatch(requests);
+	assert.deepEqual(
+		results.map((r) => r.result.structuredContent.decision),
+		["preserve", "refresh", "review", "preserve"]
+	);
+	for (const [i, row] of results.entries()) {
+		assert.deepEqual(row.result.structuredContent, sequence[i].expected);
+		assert.equal(row.result.isError, false);
+		assert.equal(row.result.ttlMs, undefined);
+		assert.equal(row.result.cacheScope, undefined);
+	}
+	assert.deepEqual(invokeBatch([requests[0]])[0], results[0]);
+	const [legacy, repeated] = invokeBatch([
+		{ method: "initialize", params: { protocolVersion: "2025-06-18" } },
+		messages[3],
+	]);
+	assert.equal(legacy.result.protocolVersion, "2025-06-18");
+	assert.deepEqual(repeated.result.structuredContent, expected);
 });

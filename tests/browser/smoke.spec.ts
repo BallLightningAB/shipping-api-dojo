@@ -377,3 +377,31 @@ test("directory includes the SOAP operational references", async ({ page }) => {
 	await expect(page.getByRole("link", { name: WS_SECURITY })).toBeVisible();
 	await expect(page.getByRole("link", { name: XMLUNIT })).toBeVisible();
 });
+
+test("webhook replay article leads agents to the local tool and reusable cases", async ({
+	page,
+}) => {
+	await page.goto("/wiki/webhook-replay-and-ordering");
+	await expect(page).toHaveTitle(
+		"Webhook Replay & Ordering | Shipping API Dojo"
+	);
+	await page
+		.getByRole("link", { name: "free local MCP tool for tracking webhooks" })
+		.click();
+	await expect(page).toHaveTitle(
+		"Shipment tracking webhook audit for MCP agents | Shipping API Dojo"
+	);
+	for (const [path, marker] of Object.entries({
+		"SKILL.md": "name: tracking-replay",
+		"mcp.json": "mcpServers",
+		"scenarios.json": "decision",
+	})) {
+		const link = page.locator(`a[href="tracking-replay/${path}"]`);
+		await expect(link).toBeVisible();
+		const response = await page.request.get(
+			await link.evaluate((el: HTMLAnchorElement) => el.href)
+		);
+		expect(response.ok()).toBe(true);
+		expect(await response.text()).toContain(marker);
+	}
+});

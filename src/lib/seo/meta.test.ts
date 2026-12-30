@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
 	DEFAULT_IMAGE,
-	SITE_URL,
 	generateCanonical,
 	generateMeta,
+	SITE_URL,
 } from "./meta";
 
 describe("generateMeta", () => {
@@ -16,6 +16,7 @@ describe("generateMeta", () => {
 			image: "/rest.png",
 		});
 
+		expect(meta).toContainEqual({ title: "REST Lesson | Shipping API Dojo" });
 		expect(meta).toContainEqual({
 			property: "og:title",
 			content: "REST Lesson | Shipping API Dojo",

@@ -1,8 +1,24 @@
 entries:
-  - date: "2026-12-29"
-    version: "1.4.1.21"
+  - date: "2026-12-30"
+    version: "1.4.1.22"
     commit: pending
     status: prepared
+    title: "feat(agents): improve MCP discovery and repeat shipment audits"
+    details: |-
+      Add modern MCP discovery alongside the existing initialization path.
+      Publish a reusable skill, client template and three synthetic checks.
+      Test repeated calls and restarts against the distributed file. Give
+      routes their own titles and link the webhook article to the local tool.
+      Pin minimatch 11.0.25 for GHSA-p9q2-3w37-w9wr in the development tools.
+      Three of seven unbranded GitHub searches found the repo in the top ten
+      after updating its description and topics. Independent usage is unknown.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-29"
+    version: "1.4.1.21"
+    commit: 776b0b29cb0712526731506abc421b5435aa7248
+    status: committed
     title: "feat(agents): publish the free tracking replay MCP tool"
     details: |-
       Build a single-file local stdio server with a synthetic self-test.
@@ -279,4 +295,3 @@ entries:
       - "#36"
       - "#38"
       - "#40"
-

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tracking Replay"
+  short_description: "Audit duplicate and late tracking webhooks locally"
+  default_prompt: "Use $tracking-replay to check a redacted shipment history against a trusted snapshot."
