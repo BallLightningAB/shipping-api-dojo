@@ -40,7 +40,12 @@ const STATIC_PAGES: StaticPage[] = [
 		priority: "0.9",
 		changefreq: "monthly",
 	},
-	{ path: "/plans", priority: "0.95", changefreq: "weekly" },
+	{
+		path: "/plans",
+		lastmod: "2026-12-30",
+		priority: "0.3",
+		changefreq: "weekly",
+	},
 	{ path: "/learn/rest", priority: "0.9", changefreq: "weekly" },
 	{ path: "/learn/soap", priority: "0.9", changefreq: "weekly" },
 	{ path: "/learn/cross-track", priority: "0.85", changefreq: "weekly" },
@@ -48,8 +53,18 @@ const STATIC_PAGES: StaticPage[] = [
 	{ path: "/wiki", priority: "0.7", changefreq: "weekly" },
 	{ path: "/wiki/carriers", priority: "0.8", changefreq: "weekly" },
 	{ path: "/directory", priority: "0.6", changefreq: "monthly" },
-	{ path: "/privacy", priority: "0.3", changefreq: "yearly" },
-	{ path: "/cookies", priority: "0.3", changefreq: "yearly" },
+	{
+		path: "/privacy",
+		lastmod: "2026-12-30",
+		priority: "0.3",
+		changefreq: "yearly",
+	},
+	{
+		path: "/cookies",
+		lastmod: "2026-12-30",
+		priority: "0.3",
+		changefreq: "yearly",
+	},
 ];
 
 export function buildSitemapEntries(): SitemapEntry[] {

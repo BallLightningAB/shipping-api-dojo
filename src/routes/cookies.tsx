@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	browserStorageItems,
@@ -40,18 +40,19 @@ function CookieDisclosurePage() {
 			<div className="mb-12 grid gap-4 md:grid-cols-2">
 				<Card>
 					<CardHeader>
-						<CardTitle>No optional tracking in this issue</CardTitle>
+						<CardTitle>Public pages and the tracking tool</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-3 text-sm text-muted-foreground">
 						<p>
-							The current implementation does not add analytics, remarketing
-							pixels, session replay tools, or other non-essential tracking
-							identifiers.
+							Public pages serve fonts locally. The app does not load
+							advertising pixels, product analytics or session replay. The
+							standalone audit page does not set cookies or write inputs to
+							browser storage.
 						</p>
 						<p>
-							That means the current storage model is limited to necessary
-							auth/session and requested-service functionality. If optional
-							tracking is introduced later, this position must be revisited.
+							Clear site data in your browser to remove local progress and
+							session cookies. This may sign you out. It does not erase account
+							records or your agent’s own chat history.
 						</p>
 					</CardContent>
 				</Card>
@@ -98,12 +99,10 @@ function CookieDisclosurePage() {
 			</section>
 
 			<section className="mb-12">
-				<h2 className="mb-4 text-2xl">Future consent-trigger matrix</h2>
+				<h2 className="mb-4 text-2xl">When we would ask for consent</h2>
 				<p className="mb-4 max-w-3xl text-sm text-muted-foreground">
-					The current no-banner position only holds while storage remains
-					limited to strictly necessary auth/session and requested-service
-					functionality. Any of the triggers below would require a fresh
-					compliance review before production rollout.
+					These examples describe potential future features. We would review
+					them and ask for consent before enabling optional storage.
 				</p>
 				<div className="space-y-4">
 					{consentTriggerItems.map((item) => (

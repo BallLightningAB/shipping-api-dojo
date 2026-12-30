@@ -97,7 +97,7 @@ h6 {
 /* Serif utility class (keep for future use) */
 .font-serif {
   font-family:
-    Lora,
+    "Lora Variable",
     "Times New Roman",
     ui-serif,
     Georgia,
@@ -180,8 +180,8 @@ h6 {
   --sidebar-ring: #3b82f6;
 
   /* Typography font families */
-  --font-primary: "Big Shoulders", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-jetbrains: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-primary: "Big Shoulders Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-jetbrains: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 /* Custom prose utility for BL cream theme in dark mode
@@ -262,7 +262,7 @@ h6 {
 
   /* Typography font families */
   --font-sans: var(--font-primary);
-  --font-serif: Lora, "Times New Roman", ui-serif, Georgia, serif;
+  --font-serif: "Lora Variable", "Times New Roman", ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains);
 }
 

@@ -143,7 +143,7 @@ function LessonPage() {
 								</Button>
 							) : (
 								<Button asChild size="sm" variant="outline">
-									<Link to="/plans">Unlock New Challenge (Pro)</Link>
+									<Link to="/plans">Check challenge access</Link>
 								</Button>
 							)}
 						</ClientOnly>

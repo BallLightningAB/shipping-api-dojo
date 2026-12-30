@@ -6,8 +6,8 @@ import { sentryBeforeSend } from "./lib/observability/sentry-init";
  * Client-side Sentry bootstrap.
  *
  * Imported as a side effect from `src/client.tsx`. Installs Sentry only when
- * `VITE_SENTRY_DSN` is defined at build time AND the module is running in a
- * browser environment, otherwise it is a no-op. That double gate keeps local
+ * the deployment explicitly enables diagnostics, supplies a DSN and runs in a
+ * browser environment, otherwise it is a no-op. This gate keeps local
  * development, CI, and preview environments Sentry-free by default and
  * prevents a duplicate init on the server where `instrument.server.mjs` is
  * the canonical bootstrap path.
@@ -19,7 +19,11 @@ import { sentryBeforeSend } from "./lib/observability/sentry-init";
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 const isBrowser = typeof window !== "undefined";
 
-if (dsn && isBrowser) {
+if (
+	dsn &&
+	isBrowser &&
+	import.meta.env.VITE_ENABLE_CLIENT_DIAGNOSTICS === "true"
+) {
 	const environmentFromEnv = import.meta.env.VITE_SENTRY_ENVIRONMENT;
 	const releaseFromEnv = import.meta.env.VITE_SENTRY_RELEASE;
 	const tracesSampleRateFromEnv = import.meta.env

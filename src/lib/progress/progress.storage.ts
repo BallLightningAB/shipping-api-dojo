@@ -77,9 +77,17 @@ export const loadProgress = createIsomorphicFn()
 		return { ...DEFAULT_PROGRESS };
 	})
 	.client(() => {
-		const result = readStoredProgress(localStorage);
-		migrateLegacyProgressIfNeeded(localStorage, result.data, result.sourceKey);
-		return result.data;
+		try {
+			const result = readStoredProgress(localStorage);
+			migrateLegacyProgressIfNeeded(
+				localStorage,
+				result.data,
+				result.sourceKey
+			);
+			return result.data;
+		} catch {
+			return { ...DEFAULT_PROGRESS };
+		}
 	});
 
 export const saveProgress = createIsomorphicFn()
@@ -112,4 +120,4 @@ export const clearProgress = createIsomorphicFn()
 		}
 	});
 
-export { STORAGE_KEY, LEGACY_STORAGE_KEYS };
+export { LEGACY_STORAGE_KEYS, STORAGE_KEY };

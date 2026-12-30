@@ -21,7 +21,7 @@ import {
 const HOME_HEADING = /shipping api dojo/i;
 const SETTINGS = /settings/i;
 const CURRENT_ENTITLEMENT_STATE = /current entitlement state/i;
-const UNLOCK_NEW_CHALLENGE_PRO = /unlock new challenge \(pro\)/i;
+const CHALLENGE_ACCESS = /check challenge access/i;
 const NEW_CHALLENGE = /^new challenge$/i;
 
 const LESSON_PATH =
@@ -102,7 +102,7 @@ test.describe("dev-tier seeded auth", () => {
 					).toBeVisible();
 				} else {
 					await expect(
-						page.getByRole("link", { name: UNLOCK_NEW_CHALLENGE_PRO })
+						page.getByRole("link", { name: CHALLENGE_ACCESS })
 					).toBeVisible();
 				}
 			} finally {
@@ -117,6 +117,6 @@ test("anonymous baseline still sees locked premium rerolls even with tier seeds 
 }) => {
 	await page.goto(LESSON_PATH);
 	await expect(
-		page.getByRole("link", { name: UNLOCK_NEW_CHALLENGE_PRO })
+		page.getByRole("link", { name: CHALLENGE_ACCESS })
 	).toBeVisible();
 });

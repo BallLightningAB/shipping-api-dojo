@@ -4,20 +4,13 @@ const HOME_HEADING = /shipping api dojo/i;
 const PRIVACY_POLICY = /privacy policy/i;
 const COOKIE_AND_STORAGE = /cookie & storage/i;
 const COOKIE_AND_STORAGE_DISCLOSURE = /cookie & storage disclosure/i;
-const FUTURE_CONSENT_TRIGGER_MATRIX = /future consent-trigger matrix/i;
+const CONSENT_HEADING = /when we would ask for consent/i;
 const START_REST_TRACK = /start rest track/i;
 const START_SOAP_TRACK = /start soap track/i;
 const INCIDENT_ARENA = /incident arena/i;
 const PLANS = /^plans$/i;
 const PLANS_FOR_SHIPPING_API_TRAINING = /plans for shipping api training/i;
 const FREE = /^free$/i;
-const PRO_MONTHLY = /pro monthly/i;
-const PRO_ANNUAL = /pro annual/i;
-const BUY_PRO_MONTHLY = /buy pro monthly|ask support for pro monthly/i;
-const BUY_PRO_ANNUAL = /buy pro annual|ask support for pro annual/i;
-const TEAM_ENTERPRISE = /team \/ enterprise/i;
-const NO_TEAM_ENTERPRISE_CHECKOUT =
-	/no team or enterprise checkout is live today/i;
 const INTERNAL_PRO_MONTHLY_PRODUCT_ID = /prod_3jDZfwYMV4z7s0yyzLMGtp/i;
 const INTERNAL_PRO_ANNUAL_PRODUCT_ID = /prod_2UKovfLiNB4uUAdlQrN2TD/i;
 const REST_LESSONS = /rest lessons/i;
@@ -48,7 +41,7 @@ const CARRIER_CAPABILITY_MATRIX = /carrier capability matrix/i;
 const SANDBOX_VS_PRODUCTION_BEHAVIOR = /sandbox vs production behavior/i;
 const PRACTICE_DRILLS = /practice drills/i;
 const MARK_LESSON_COMPLETE = /mark lesson complete/i;
-const UNLOCK_NEW_CHALLENGE_PRO = /unlock new challenge \(pro\)/i;
+const CHALLENGE_ACCESS = /check challenge access/i;
 const CHECK_ANSWER = /check answer/i;
 const ACCEPT_COOKIES =
 	/accept cookies|accept all|allow analytics|manage cookies/i;
@@ -57,7 +50,7 @@ const DUPLICATE_WEBHOOK_REPLAY = /duplicate webhook replay/i;
 const SOAP_HEADER_AUTH_MISMATCH = /soap header\/auth mismatch/i;
 const SANDBOX_WORKS_BUT_PRODUCTION_REJECTS =
 	/sandbox works but production rejects the request/i;
-const UNLOCK_ADVANCED_SCENARIO_DEPTH = /unlock advanced scenario depth/i;
+const ADVANCED_SCENARIO_ACCESS = /advanced scenario access/i;
 const BACK_TO_SCENARIOS = /back to scenarios/i;
 const SCHEMA_VALIDATION = /schema validation/i;
 const SOURCES_HEADING = /^Sources$/;
@@ -106,7 +99,7 @@ test("home page exposes the main learning surfaces", async ({ page }) => {
 	).toBeVisible();
 });
 
-test("public plans page exposes Free, Pro, Storefront fallback, and inquiry-only Enterprise", async ({
+test("public plans page directs agents to the free tool without a checkout", async ({
 	page,
 }) => {
 	await page.goto("/plans");
@@ -118,16 +111,17 @@ test("public plans page exposes Free, Pro, Storefront fallback, and inquiry-only
 		})
 	).toBeVisible();
 	await expect(page.getByRole("heading", { name: FREE })).toBeVisible();
-	await expect(page.getByRole("heading", { name: PRO_MONTHLY })).toBeVisible();
-	await expect(page.getByRole("heading", { name: PRO_ANNUAL })).toBeVisible();
 	await expect(
-		page.getByRole("heading", { name: TEAM_ENTERPRISE })
+		page.getByText("New paid subscriptions are paused.", { exact: false })
 	).toBeVisible();
-	await expect(page.getByText(NO_TEAM_ENTERPRISE_CHECKOUT)).toBeVisible();
+	await expect(page.locator('a[href*="creem.io"]')).toHaveCount(0);
+	await expect(
+		page.locator('main a[href="/agents/tracking-replay.html"]')
+	).toBeVisible();
+	expect(await page.content()).not.toContain("creem.io");
 	await expect(page.getByText(INTERNAL_PRO_MONTHLY_PRODUCT_ID)).toHaveCount(0);
 	await expect(page.getByText(INTERNAL_PRO_ANNUAL_PRODUCT_ID)).toHaveCount(0);
-	await expect(page.getByRole("link", { name: BUY_PRO_MONTHLY })).toBeVisible();
-	await expect(page.getByRole("link", { name: BUY_PRO_ANNUAL })).toBeVisible();
+
 	await expect(
 		page.locator("main").getByRole("link", { name: REST_LESSONS })
 	).toBeVisible();
@@ -156,7 +150,7 @@ test("public legal disclosure routes are reachable from the footer", async ({
 			name: COOKIE_AND_STORAGE_DISCLOSURE,
 		})
 	).toBeVisible();
-	await expect(page.getByText(FUTURE_CONSENT_TRIGGER_MATRIX)).toBeVisible();
+	await expect(page.getByText(CONSENT_HEADING)).toBeVisible();
 });
 
 test("settings exposes the privacy and account-rights surfaces", async ({
@@ -175,6 +169,40 @@ test("settings exposes the privacy and account-rights surfaces", async ({
 	await expect(page.getByText(DELETION_REQUESTS)).toBeVisible();
 	await expect(page.getByText(SUPPORT_CONTACT)).toBeVisible();
 	await expect(page.getByText(RETENTION_SUMMARY)).toBeVisible();
+});
+
+test("passive visits use local fonts and leave no progress or session", async ({
+	page,
+	baseURL,
+}) => {
+	const external = new Set<string>();
+	page.on("request", (request) => {
+		const url = new URL(request.url());
+		if (url.protocol.startsWith("http") && url.origin !== baseURL) {
+			external.add(url.origin);
+		}
+	});
+	for (const path of [
+		"/",
+		"/privacy",
+		"/cookies",
+		"/plans",
+		"/agents/tracking-replay.html",
+	]) {
+		await page.goto(path);
+		// Wait past the 300 ms progress debounce, including a Vite reload.
+		await new Promise((resolve) => setTimeout(resolve, 750));
+		await page.waitForLoadState("load");
+		await page.evaluate(() => document.fonts.ready.then(() => undefined));
+		expect(
+			await page.evaluate(() => [
+				...Object.keys(localStorage),
+				...Object.keys(sessionStorage),
+			])
+		).toEqual([]);
+		expect(await page.context().cookies()).toEqual([]);
+	}
+	expect([...external]).toEqual([]);
 });
 
 test("anonymous browser behavior matches the current disclosure baseline", async ({
@@ -215,6 +243,18 @@ test("anonymous browser behavior matches the current disclosure baseline", async
 	expect(cookieNames).not.toContain("_gid");
 	expect(cookieNames).not.toContain("_fbp");
 	expect(cookieNames).not.toContain("_hjSessionUser");
+	const settings = await page.context().newPage();
+	await settings.goto("/settings");
+	settings.once("dialog", (dialog) => dialog.accept());
+	await settings.getByRole("button", { name: "Reset All Progress" }).click();
+	await expect(settings.getByText("Progress reset.")).toBeVisible();
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 750)));
+	expect(
+		await page.evaluate(() =>
+			localStorage.getItem("shipping-api-dojo-progress")
+		)
+	).toBeNull();
+	await settings.close();
 });
 
 test("rest track hub renders the migrated wave 2 lesson set", async ({
@@ -283,10 +323,10 @@ test("wave 4 cross-track lesson route keeps drills visible and gates premium rer
 		page.getByRole("heading", { name: PRACTICE_DRILLS })
 	).toBeVisible();
 	await expect(
-		page.getByRole("link", { name: UNLOCK_NEW_CHALLENGE_PRO })
+		page.getByRole("link", { name: CHALLENGE_ACCESS })
 	).toBeVisible();
 	await expect(
-		page.getByRole("link", { name: UNLOCK_NEW_CHALLENGE_PRO })
+		page.getByRole("link", { name: CHALLENGE_ACCESS })
 	).toHaveAttribute("href", "/plans");
 	await expect(
 		page.getByRole("button", { name: CHECK_ANSWER }).first()
@@ -315,10 +355,10 @@ test("arena lists migrated scenario cards and opens a wave 2 incident", async ({
 		page.getByText(SANDBOX_WORKS_BUT_PRODUCTION_REJECTS)
 	).toBeVisible();
 	await expect(
-		page.getByRole("link", { name: UNLOCK_ADVANCED_SCENARIO_DEPTH }).first()
+		page.getByRole("link", { name: ADVANCED_SCENARIO_ACCESS }).first()
 	).toBeVisible();
 	await expect(
-		page.getByRole("link", { name: UNLOCK_ADVANCED_SCENARIO_DEPTH }).first()
+		page.getByRole("link", { name: ADVANCED_SCENARIO_ACCESS }).first()
 	).toHaveAttribute("href", "/plans");
 
 	await page.goto("/arena?scenario=duplicate-webhook-replay");

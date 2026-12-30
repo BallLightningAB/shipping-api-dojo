@@ -14,8 +14,9 @@
   </url>
   <url>
     <loc>https://shipping.apidojo.app/plans</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shipping.apidojo.app/learn/rest</loc>
@@ -54,11 +55,13 @@
   </url>
   <url>
     <loc>https://shipping.apidojo.app/privacy</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shipping.apidojo.app/cookies</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

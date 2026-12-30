@@ -1,3 +1,12 @@
+import {
+	ClientOnly,
+	createFileRoute,
+	Link,
+	useNavigate,
+} from "@tanstack/react-router";
+import { useStore } from "@tanstack/react-store";
+import { CheckCircle, Circle, Lock } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ScenarioPlayer } from "@/components/arena/ScenarioPlayer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -20,15 +29,6 @@ import { useStripLegacySeedParams } from "@/lib/practice/use-strip-legacy-seed-p
 import { completeScenario } from "@/lib/progress/progress.actions";
 import { progressStore } from "@/lib/progress/progress.store";
 import { generateCanonical, generateMeta } from "@/lib/seo/meta";
-import {
-	ClientOnly,
-	createFileRoute,
-	Link,
-	useNavigate,
-} from "@tanstack/react-router";
-import { useStore } from "@tanstack/react-store";
-import { CheckCircle, Circle, Lock } from "lucide-react";
-import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/arena/")({
 	validateSearch: arenaPracticeSearchSchema,
@@ -168,7 +168,7 @@ function ArenaPage() {
 							className="text-sm text-muted-foreground hover:text-foreground"
 							to="/plans"
 						>
-							Unlock New Scenario Runs (Pro)
+							Check scenario access
 						</Link>
 					)}
 				</div>
@@ -203,7 +203,7 @@ function ArenaPage() {
 						className="inline-flex items-center rounded-md border border-border px-3 py-2 text-sm hover:bg-muted"
 						to="/plans"
 					>
-						View Pro plans
+						Check existing access
 					</Link>
 					<button
 						className="text-sm text-muted-foreground hover:text-foreground"
@@ -256,7 +256,7 @@ function ArenaPage() {
 									className="inline-flex items-center text-sm text-bl-red hover:underline"
 									to="/plans"
 								>
-									Unlock advanced scenario depth
+									Advanced scenario access
 								</Link>
 							</CardContent>
 						</Card>

@@ -10,7 +10,7 @@ import {
 	type ProgressData,
 } from "./progress.schema";
 import { clearProgress } from "./progress.storage";
-import { progressStore } from "./progress.store";
+import { applyStoredProgress, progressStore } from "./progress.store";
 
 const XP_PER_DRILL = 10;
 const XP_PER_LESSON = 50;
@@ -125,7 +125,7 @@ export function completeScenario(scenarioId: string) {
 
 export function resetProgress() {
 	clearProgress();
-	progressStore.setState((prev) => ({ ...prev, ...DEFAULT_PROGRESS }));
+	applyStoredProgress(DEFAULT_PROGRESS, "reset");
 }
 
 export { XP_PER_DRILL, XP_PER_LESSON, XP_PER_SCENARIO };

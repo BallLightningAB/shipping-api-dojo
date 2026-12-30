@@ -94,7 +94,17 @@ export function Footer() {
 				{/* Bottom */}
 				<div className="mt-8 flex flex-col items-center justify-between gap-4 border-border border-t pt-8 md:flex-row">
 					<p className="text-muted-foreground text-sm">
-						© {currentYear} Ball Lightning AB. All rights reserved.
+						© {currentYear} Ball Lightning AB.{" "}
+						<a
+							className="underline"
+							href="https://github.com/BallLightningAB/shipping-api-dojo"
+						>
+							AGPL-3.0 source
+						</a>
+						{" · "}
+						<a className="underline" href="/font-licenses.txt">
+							Font licenses
+						</a>
 					</p>
 					<p className="text-muted-foreground text-sm">
 						A{" "}

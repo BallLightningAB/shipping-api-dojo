@@ -3,12 +3,14 @@
  * Loads progress from localStorage and sets up cross-tab sync.
  */
 
+import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 import { captureException } from "@/lib/observability/logger";
 import { shouldReplaceLocalProgress } from "@/lib/progress/progress.hydration";
 import {
 	getProgressSnapshot,
 	hydrateProgress,
+	isApplyingStoredProgress,
 	progressStore,
 	replaceProgress,
 	setupCrossTabSync,
@@ -17,7 +19,6 @@ import {
 	mergeAnonymousProgressOnSignIn,
 	writeServerProgress,
 } from "@/lib/progress/progress.sync";
-import { useEffect, useRef, useState } from "react";
 
 export function ProgressHydrator() {
 	const session = authClient.useSession();
@@ -103,6 +104,9 @@ export function ProgressHydrator() {
 				clearTimeout(timeout);
 			}
 
+			if (isApplyingStoredProgress()) {
+				return;
+			}
 			timeout = setTimeout(() => {
 				writeServerProgress({
 					data: getProgressSnapshot(),
