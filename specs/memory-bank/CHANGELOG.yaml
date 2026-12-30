@@ -1,8 +1,21 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.25"
+    version: "1.4.1.26"
     commit: pending
     status: prepared
+    title: "fix(privacy): prevent caching of signed-in account exports"
+    details: |-
+      Set private, no-store before session lookup and test the signed-in
+      response, identity isolation and download across five synthetic tiers.
+      Record Search Console ownership and sitemap processing separately
+      from inclusion in search results.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.25"
+    commit: 27b8cea46dd81a5a2adba760343af1cb429fa73e
+    status: committed
     title: "chore(search): publish Google Search Console verification file"
     details: |-
       Serve the company account's public ownership file on the HTTPS site.
