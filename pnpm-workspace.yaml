@@ -12,7 +12,7 @@ overrides:
   "ultracite>glob": "14.0.6"
   "@sentry/bundler-plugins>glob": "14.0.6"
   "htmlparser2>domutils": "4.1.0"
-  "minimatch@11": "11.0.10"
+  "minimatch@11": "11.0.25"
   "semver@6": "6.3.2"
   "ws@8": "8.23.4"
   "jsdom>parse5": "8.1.1"

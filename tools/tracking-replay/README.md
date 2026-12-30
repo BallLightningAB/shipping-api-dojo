@@ -4,7 +4,7 @@ Use this when a replayed tracking webhook appears to contradict the carrier's cu
 
 ## Single-file MCP release
 
-Download [shipping-replay-mcp-1.0.0.mjs](https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.0.0/shipping-replay-mcp-1.0.0.mjs) from [the versioned release](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0). Compare its SHA-256 with the [public manifest](https://shipping.apidojo.app/agents/tracking-replay.json) before running it. Use the absolute path to the downloaded file instead of mcp.ts in the configuration below. The source archive includes the CLI, HTTP adapter and browser demo sources. The public domain serves documentation only. Never send tracking data to it.
+Download [shipping-replay-mcp-1.1.0.mjs](https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/shipping-replay-mcp-1.1.0.mjs) from [the versioned release](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.1.0). Compare its SHA-256 with the [public manifest](https://shipping.apidojo.app/agents/tracking-replay.json) before running it. Use the absolute path to the downloaded file instead of mcp.ts in the configuration below. The source archive includes the CLI, HTTP adapter and browser demo sources. The public domain serves documentation only. Never send tracking data to it.
 
 ## Run locally
 
@@ -40,7 +40,13 @@ Use the following client configuration after replacing the path with the absolut
 }
 ```
 
-The stdio server offers one read-only tool, `audit_tracking_replay`, using MCP 2025-11-25 or 2025-06-18. Call it with [the example](example.json) as arguments. Expect preserve, duplicate_event and late_scan. Only inspect the supplied batch. Never interpret a refresh recommendation as authority to make a paid lookup. A report covers one leg and cannot certify a complete history or guarantee cross-batch deduplication.
+The stdio server offers one read-only tool, `audit_tracking_replay`, using MCP 2026-07-28 per-request discovery with support for 2025-11-25 and 2025-06-18 initialization. Call it with [the example](example.json) as arguments. Expect preserve, duplicate_event and late_scan. Only inspect the supplied batch. Never interpret a refresh recommendation as authority to make a paid lookup. A report covers one leg and cannot certify a complete history or guarantee cross-batch deduplication.
+
+## Repeat use
+
+Keep the same verified local file for subsequent calls. Import the [client template](../../public/agents/tracking-replay/mcp.json) with an absolute path and preserve other client entries. The [agent skill](../../skills/tracking-replay/SKILL.md) covers the operating procedure. The [synthetic cases](../../public/agents/tracking-replay/scenarios.json) exercise all three decisions. Send each input separately, repeat the first and compare results. Cache only the tool definition, never a shipment verdict. No background service or telemetry is needed.
+
+Modern stdio clients can start with server/discover and use per-request metadata for 2026-07-28. Older clients can still initialize with their supported version. Version 1.1.0 changes discovery and reuse. The decision rules remain at 1.0.0.
 
 ## Safe mapping
 
@@ -67,11 +73,11 @@ Released under the repository's AGPL-3.0 license. Include corresponding source a
 
 ## Reproduce the agent release
 
-Use Node 24.12.0 from the source checkout. In tools/tracking-replay run the following commands. The first builds the standalone file and compares the static public metadata with the source. When intentionally cutting a new release, use --publish-docs to update those files first. The archive keeps the public/agents directory beside tools so the release checks work offline.
+Use Node 24.12.0 from the source checkout. In tools/tracking-replay run the following commands. The first builds the standalone file and compares the static public metadata with the source. When intentionally cutting a new release, use --publish-docs to update those files first. The archive keeps the public/agents and skills directories beside tools so the release checks work offline.
 
 ```sh
 node release.ts --check-docs
-node dist/shipping-replay-mcp-1.0.0.mjs --self-test
+node dist/shipping-replay-mcp-1.1.0.mjs --self-test
 node --test *.test.ts
 ```
 

@@ -1,0 +1,116 @@
+[
+  {
+    "input": {
+      "schemaVersion": "1",
+      "batchRef": "b_18",
+      "shipmentRef": "s_42",
+      "leg": "outbound",
+      "snapshot": {
+        "status": "delivered",
+        "asOf": "2026-12-01T12:00:00Z"
+      },
+      "events": [
+        {
+          "ref": "e_1",
+          "status": "in_transit",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "receivedAt": "2026-12-01T12:05:00Z"
+        },
+        {
+          "ref": "e_1",
+          "status": "in_transit",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "receivedAt": "2026-12-01T12:06:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "schemaVersion": "1",
+      "ruleVersion": "1.0.0",
+      "batchRef": "b_18",
+      "shipmentRef": "s_42",
+      "decision": "preserve",
+      "reasons": ["duplicate_event", "late_scan"],
+      "evidenceRefs": ["e_1"],
+      "receivedCount": 2,
+      "distinctEventCount": 1,
+      "scope": "provided_batch"
+    }
+  },
+  {
+    "input": {
+      "schemaVersion": "1",
+      "batchRef": "b_19",
+      "shipmentRef": "s_43",
+      "leg": "outbound",
+      "snapshot": {
+        "status": "delivered",
+        "asOf": "2026-12-01T12:00:00Z"
+      },
+      "events": [
+        {
+          "ref": "e_1",
+          "status": "in_transit",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "receivedAt": "2026-12-01T12:05:00Z"
+        },
+        {
+          "ref": "e_2",
+          "status": "in_transit",
+          "occurredAt": "2026-12-01T12:04:00Z",
+          "receivedAt": "2026-12-01T12:06:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "schemaVersion": "1",
+      "ruleVersion": "1.0.0",
+      "batchRef": "b_19",
+      "shipmentRef": "s_43",
+      "decision": "refresh",
+      "reasons": ["late_scan", "newer_status"],
+      "evidenceRefs": ["e_1", "e_2"],
+      "receivedCount": 2,
+      "distinctEventCount": 2,
+      "scope": "provided_batch"
+    }
+  },
+  {
+    "input": {
+      "schemaVersion": "1",
+      "batchRef": "b_20",
+      "shipmentRef": "s_44",
+      "leg": "outbound",
+      "snapshot": {
+        "status": "delivered",
+        "asOf": "2026-12-01T12:00:00Z"
+      },
+      "events": [
+        {
+          "ref": "e_1",
+          "status": "in_transit",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "receivedAt": "2026-12-01T12:05:00Z"
+        },
+        {
+          "ref": "e_1",
+          "status": "exception",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "receivedAt": "2026-12-01T12:06:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "schemaVersion": "1",
+      "ruleVersion": "1.0.0",
+      "batchRef": "b_20",
+      "shipmentRef": "s_44",
+      "decision": "review",
+      "reasons": ["conflicting_id", "late_scan", "simultaneous_conflict"],
+      "evidenceRefs": ["e_1"],
+      "receivedCount": 2,
+      "distinctEventCount": 1,
+      "scope": "provided_batch"
+    }
+  }
+]

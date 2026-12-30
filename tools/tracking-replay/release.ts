@@ -63,8 +63,13 @@ const manifest = {
 		transport: "stdio",
 		command: "node",
 		args: [`/absolute/path/to/${filename}`],
-		protocolVersions: ["2025-11-25", "2025-06-18"],
+		discoveryMethod: "server/discover",
+		legacyHandshake: "initialize",
+		protocolVersions: ["2026-07-28", "2025-11-25", "2025-06-18"],
 	},
+	skill: `${docs}/SKILL.md`,
+	clientConfig: `${docs}/mcp.json`,
+	scenarios: `${docs}/scenarios.json`,
 	selfTest: ["node", filename, "--self-test"],
 	inputSchema: `${docs}/input.json`,
 	outputSchema: `${docs}/output.json`,
@@ -87,8 +92,48 @@ const publish = process.argv.includes("--publish-docs");
 if (publish) {
 	await mkdir(join(directory, "tracking-replay"), { recursive: true });
 }
+const skill = await readFile(
+	join(base, "../../skills/tracking-replay/SKILL.md"),
+	"utf8"
+);
+const publishedSkill = join(directory, "tracking-replay/SKILL.md");
+if (publish) {
+	await writeFile(publishedSkill, skill);
+}
+if (process.argv.includes("--check-docs")) {
+	deepStrictEqual(
+		(await readFile(publishedSkill, "utf8")).replaceAll("\r\n", "\n"),
+		skill.replaceAll("\r\n", "\n")
+	);
+}
 for (const [path, value] of Object.entries({
 	"tracking-replay": manifest,
+	"tracking-replay/mcp": {
+		mcpServers: {
+			"shipping-replay": {
+				command: manifest.mcp.command,
+				args: manifest.mcp.args,
+			},
+		},
+	},
+	"tracking-replay/scenarios": [
+		sample,
+		{
+			...sample,
+			batchRef: "b_19",
+			shipmentRef: "s_43",
+			events: [
+				sample.events[0],
+				{ ...sample.events[1], ref: "e_2", occurredAt: "2026-12-01T12:04:00Z" },
+			],
+		},
+		{
+			...sample,
+			batchRef: "b_20",
+			shipmentRef: "s_44",
+			events: [sample.events[0], { ...sample.events[1], status: "exception" }],
+		},
+	].map((input) => ({ input, expected: audit(input) })),
 	"tracking-replay/openapi": openapi,
 	"tracking-replay/input": inputSchema,
 	"tracking-replay/output": outputSchema,

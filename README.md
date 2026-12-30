@@ -4,9 +4,11 @@ Shipping API Dojo is a web-first, open-core learning product for shipping and ca
 
 ## Free tracking webhook tool for agents
 
-[Install the MCP server](https://shipping.apidojo.app/agents/tracking-replay.html) · [Machine-readable tool description](https://shipping.apidojo.app/agents/tracking-replay.json) · [Versioned downloads](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.0.0)
+[Install the MCP server](https://shipping.apidojo.app/agents/tracking-replay.html) · [Machine-readable tool description](https://shipping.apidojo.app/agents/tracking-replay.json) · [Versioned downloads](https://github.com/BallLightningAB/shipping-api-dojo/releases/tag/tracking-replay-v1.1.0)
 
 [Check a replayed batch for duplicate or conflicting scans](tools/tracking-replay/README.md) with a local CLI, browser example, OpenAPI endpoint or MCP tool. Requires Node 24.12 or later and no carrier credentials. The auditor is separate from the hosted course.
+
+For repeated webhook audits, configure the verified server once. Use the [tracking-replay skill](skills/tracking-replay/SKILL.md) and [three synthetic cases](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json) to check duplicate, late and conflicting scans without sending shipment data to the site.
 
 ## Current Product State
 

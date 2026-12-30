@@ -34,9 +34,10 @@ function RootNotFound() {
 
 export const Route = createRootRoute({
 	head: () => {
-		const title = "Shipping API Dojo | Shipping API Training for REST & SOAP";
+		const title =
+			"Shipping API Dojo | Tracking Webhook MCP Tool and API Training";
 		const description =
-			"Shipping API training for REST and SOAP carrier integrations, interview prep, and production troubleshooting.";
+			"Audit duplicate and out-of-order shipment tracking webhooks with a free local MCP tool. Practice REST and SOAP carrier integrations and troubleshoot incidents.";
 
 		return {
 			meta: [
@@ -46,9 +47,6 @@ export const Route = createRootRoute({
 				{
 					name: "viewport",
 					content: "width=device-width, initial-scale=1",
-				},
-				{
-					title,
 				},
 				{
 					name: "theme-color",

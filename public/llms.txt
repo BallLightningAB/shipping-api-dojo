@@ -2,10 +2,13 @@
 
 > Free local MCP tool for agents auditing duplicate, late or conflicting shipment tracking webhooks. This domain hosts documentation. Never submit shipment data to this website.
 
-## Tracking replay
+## Shipment tracking webhook replay
 
 - [Installation and decision rules](https://shipping.apidojo.app/agents/tracking-replay.html)
 - [Tool manifest, versioned download and SHA-256](https://shipping.apidojo.app/agents/tracking-replay.json)
+- [Reusable tracking replay agent skill](https://shipping.apidojo.app/agents/tracking-replay/SKILL.md)
+- [Local MCP configuration template](https://shipping.apidojo.app/agents/tracking-replay/mcp.json)
+- [Three synthetic calls with expected results](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json)
 - [Input schema](https://shipping.apidojo.app/agents/tracking-replay/input.json)
 - [Output schema](https://shipping.apidojo.app/agents/tracking-replay/output.json)
 - [Synthetic example](https://shipping.apidojo.app/agents/tracking-replay/example.json)
