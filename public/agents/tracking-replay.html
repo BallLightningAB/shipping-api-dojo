@@ -2,13 +2,38 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+		>
+		<meta name="referrer" content="no-referrer">
+		<script defer src="tracking-replay/browser.js"></script>
+		<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Shipping API Dojo tracking replay auditor",
+  "url": "https://shipping.apidojo.app/agents/tracking-replay.html",
+  "description": "Audit duplicate and out-of-order shipment tracking webhooks against a trusted snapshot for one shipment leg.",
+  "codeRepository": "https://github.com/BallLightningAB/shipping-api-dojo",
+  "programmingLanguage": "TypeScript",
+  "runtimePlatform": "Node.js 24.12 or later",
+  "license": "https://github.com/BallLightningAB/shipping-api-dojo/blob/tracking-replay-v1.1.0/LICENSE",
+  "author": {
+    "@type": "Organization",
+    "name": "Ball Lightning AB",
+    "url": "https://balllightning.cloud",
+    "@id": "https://balllightning.cloud/#organization"
+  }
+}
+</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>
 			Shipment tracking webhook audit for MCP agents | Shipping API Dojo
 		</title>
 		<meta
 			name="description"
-			content="Run a free local MCP tool to check duplicate, late or conflicting shipping webhooks against a trusted snapshot. Includes a synthetic test and JSON schemas."
+			content="Delivered, then back in transit? Compare duplicate and out-of-order tracking webhooks against a trusted snapshot. Free browser, MCP and CLI checks."
 		>
 		<link
 			rel="canonical"
@@ -94,7 +119,8 @@
 			margin: 2rem 0 0.4rem;
 			font-weight: bold;
 		}
-		nav a {
+		nav a,
+		button {
 			background: #153832;
 			color: white;
 			border: 1px solid #153832;
@@ -106,11 +132,27 @@
 			color: #153832;
 			background: transparent;
 		}
-		nav a:hover {
+		nav a:hover,
+		button:hover {
 			background: #e2ede6;
 			color: #153832;
 		}
+		button {
+			cursor: pointer;
+			font: inherit;
+		}
+		.cases {
+			border-left: 3px solid #197664;
+			padding-left: 1.1rem;
+		}
+		.byline {
+			font-size: 0.9rem;
+		}
+		h2 {
+			scroll-margin-top: 1rem;
+		}
 		dt {
+			margin-top: 1rem;
 			font-weight: bold;
 		}
 		dd {
@@ -127,14 +169,25 @@
 			><a href="tracking-replay.json">Agent manifest · JSON</a>
 		</header>
 		<main>
-			<p class="tag">MCP / STDIO &nbsp; · &nbsp; v1.1.0 &nbsp; · &nbsp; FREE</p>
+			<p class="tag">
+				WEBMCP + CLI + MCP &nbsp; · &nbsp; v1.1.0 &nbsp; · &nbsp; FREE
+			</p>
 			<h1>Shipment tracking webhook replay auditor</h1>
 			<p>
-				Use <code>audit_tracking_replay</code> to check 1–100 redacted tracking
-				events for one shipment leg against a trusted carrier snapshot. Detect
-				duplicate tracking events and out-of-order scans. If the same event ID
-				has conflicting statuses or scan times within a leg, stop for review.
-				The local MCP server returns a decision and the evidence behind it.
+				Was a parcel marked delivered and then back in transit? Compare the time
+				the carrier scanned it with the time your system received the webhook. A
+				retry of an older scan should leave the trusted delivery status intact.
+			</p>
+			<p>
+				Use <code>audit_tracking_replay</code> for 1–100 redacted events from
+				one shipment leg. It detects duplicate tracking events, conflicting IDs
+				and out-of-order scans. It cannot look up a tracking number or change a
+				shipment.
+			</p>
+			<p>
+				<a href="#examples">Compare three cases</a>
+				· <a href="#browser">Use WebMCP</a> · <a href="#cli">Run the CLI</a> ·
+				<a href="#mcp">Connect local MCP</a>
 			</p>
 			<nav aria-label="Distribution">
 				<a
@@ -144,11 +197,95 @@
 				><a href="tracking-replay/example.json">Example input</a
 				><a href="tracking-replay/report.json">Expected result</a>
 			</nav>
-			<h2>Run it locally</h2>
+			<h2 id="examples">
+				When should a late tracking webhook change the decision?
+			</h2>
+			<p>
+				All three synthetic batches start with a trusted
+				<strong>delivered</strong>
+				snapshot at 12:00 UTC. An in-transit scan from 09:00 arrives at 12:05.
+				Only the second receipt, at 12:06, changes between cases.
+			</p>
+			<dl class="cases">
+				<dt>Preserve · a duplicate arrives</dt>
+				<dd>
+					The second receipt repeats the same event ID, status and 09:00 scan
+					time. Two receipts describe one event. Keep the snapshot. The report
+					flags <code>duplicate_event</code> and <code>late_scan</code>.
+				</dd>
+				<dt>Refresh · a later scan contradicts delivery</dt>
+				<dd>
+					A different ID reports in transit at 12:04. The scan itself is newer
+					than the snapshot. Request a fresh snapshot through an authorized
+					workflow before changing anything.
+				</dd>
+				<dt>Review · one ID has conflicting statuses</dt>
+				<dd>
+					The original ID now reports an exception at 09:00. Do not discard this
+					as a retry. Stop automatic changes and investigate the conflicting
+					evidence.
+				</dd>
+			</dl>
+			<button hidden id="run-example" type="button">
+				Run the duplicate example
+			</button>
+			<pre id="example-result" aria-live="polite" hidden></pre>
+			<p>
+				The evaluator compares timestamps exactly, with no clock-skew allowance.
+				A receipt before the recorded scan triggers review. If the clocks are
+				unreliable, verify the timeline upstream before acting.
+			</p>
+			<p>
+				These are decisions about the supplied batch. They cannot establish
+				where a parcel is now. See
+				<a href="/wiki/webhook-replay-and-ordering"
+					>how webhook retries and ordering differ</a
+				>.
+			</p>
+			<h2 id="browser">Use the browser tool without installing a server</h2>
+			<p id="browser-status">
+				If WebMCP is unavailable, choose the CLI or local MCP server below.
+			</p>
+			<p>
+				On this page, check the browser agent’s tools for
+				<code>audit_tracking_replay</code>. Try the
+				<a href="tracking-replay/example.json">synthetic batch</a>
+				first. Pass the object directly and compare the returned report with the
+				<a href="tracking-replay/report.json">expected JSON</a>. A search result
+				alone cannot execute this tool.
+			</p>
+			<p>
+				The evaluator runs in memory on this page. It makes no network requests
+				during a check. Your agent or model may handle data separately. Use only
+				redacted inputs. Stop on <code>invalid_input</code> or a missing report.
+			</p>
+			<h2 id="cli">Check tracking events offline with Node.js</h2>
+			<p>
+				For a shell without MCP, download the
+				<a
+					href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/shipping-replay-1.1.0.zip"
+					>v1.1.0 source ZIP</a
+				>. Compare its SHA-256 with
+				<a
+					href="https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/SHA256SUMS"
+					>SHA256SUMS</a
+				>
+				before extraction. Stop on mismatch. In
+				<code>tools/tracking-replay</code>
+				use Node.js 24.12 or later.
+			</p>
+			<pre>node cli.ts &lt; example.json</pre>
+			<p>
+				In PowerShell use
+				<code>Get-Content -Raw example.json | node cli.ts</code>. For repeat use
+				keep the verified files, substitute one redacted batch per run and check
+				for exit code zero before reading stdout. A failed check gives no
+				decision.
+			</p>
+			<h2 id="mcp">Connect a local MCP server</h2>
 			<p>
 				Requires Node.js 24.12 or later. No account, package installation,
-				telemetry or carrier key. This site serves documentation only. Never
-				send tracking data to this domain.
+				telemetry or carrier key. Never send tracking data to this domain.
 			</p>
 			<ol>
 				<li>
@@ -214,27 +351,7 @@
 				Never combine return and outbound events or silently truncate a large
 				history.
 			</p>
-			<h2>Why did a delivered parcel go back in transit?</h2>
-			<p>
-				A trusted snapshot says delivered at noon. A 09:00 scan arrives twice
-				after noon. The same event ID, status and occurrence time count as a
-				duplicate even when receipt times differ. The older scan cannot replace
-				the snapshot.
-			</p>
-			<dl>
-				<dt>preserve</dt>
-				<dd>Keep the trusted status. Examine any late or repeated events.</dd>
-				<dt>refresh</dt>
-				<dd>
-					A later scan disagrees. Request a fresh snapshot through a separately
-					authorized workflow.
-				</dd>
-				<dt>review</dt>
-				<dd>
-					Stop automatic changes. An ID or timestamp conflicts, a status is
-					unknown or a receipt predates the scan.
-				</dd>
-			</dl>
+			<h2>Limits and data handling</h2>
 			<p>
 				Verify the source and snapshot time upstream. Replace real identifiers
 				locally with temporary references before giving data to an agent. Never
@@ -267,6 +384,18 @@
 					under AGPL-3.0.
 				</li>
 			</ul>
+			<p class="byline">
+				Published by
+				<a href="https://balllightning.cloud">Ball Lightning AB</a>.
+				<a href="https://github.com/BallLightningAB/shipping-api-dojo"
+					>TypeScript source</a
+				>
+				· <a href="/.well-known/agent-skills/index.json">Skill index</a> ·
+				<a
+					href="https://github.com/BallLightningAB/shipping-api-dojo/blob/tracking-replay-v1.1.0/LICENSE"
+					>AGPL-3.0</a
+				>
+			</p>
 		</main>
 	</body>
 </html>

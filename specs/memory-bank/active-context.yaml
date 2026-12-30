@@ -1,6 +1,6 @@
 meta:
-  release: "1.4.1.22"
-  tracking_replay_status: free-mcp-public-discovery-pilot
+  release: "1.4.1.23"
+  tracking_replay_status: free-browser-and-mcp-discovery-pilot
   project_status: parked-artifact
   production_auth_status: never-established
   repo: "github.com/BallLightningAB/shipping-api-dojo"

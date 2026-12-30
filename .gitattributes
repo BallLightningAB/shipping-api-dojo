@@ -1,2 +1,4 @@
 # Generated sitemap must match the deterministic LF output on every platform.
 public/sitemap.xml text eol=lf
+# Skill discovery digests are computed over the exact served bytes.
+public/agents/tracking-replay/SKILL.md text eol=lf

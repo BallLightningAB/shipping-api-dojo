@@ -8,8 +8,9 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --port 3000",
-    "build": "vite build",
+    "build:agents": "node scripts/build-agent-assets.mjs",
+    "dev": "node scripts/build-agent-assets.mjs && vite dev --host 127.0.0.1 --port 3000",
+    "build": "node scripts/build-agent-assets.mjs && vite build",
     "serve": "vite preview",
     "test": "vitest run --config vitest.config.ts",
     "test:checkpoint": "pnpm test && pnpm test:e2e",
