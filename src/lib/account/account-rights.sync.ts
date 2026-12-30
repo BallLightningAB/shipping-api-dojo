@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { desc, eq } from "drizzle-orm";
 import { requireRequestSession } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
@@ -84,6 +85,7 @@ export interface AccountPrivacyExport {
 export const getAccountPrivacyExport = createServerFn({
 	method: "GET",
 }).handler(async () => {
+	setResponseHeader("Cache-Control", "private, no-store");
 	const requestSession = await requireRequestSession();
 	const db = getDb();
 	const userId = requestSession.user.id;
