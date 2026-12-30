@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import scenarios from "../../public/agents/tracking-replay/scenarios.json" with {
+import scenarios from "../../tools/tracking-replay/site/agents/tracking-replay/scenarios.json" with {
 	type: "json",
 };
 
@@ -132,9 +132,22 @@ test("synthetic example works without WebMCP or network access", async ({
 		Object.defineProperty(document, "modelContext", { value: undefined });
 		Object.defineProperty(navigator, "modelContext", { value: undefined });
 	});
+	await page.setViewportSize({ width: 375, height: 812 });
 	await page.goto(guide);
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth <= innerWidth
+		)
+	).toBe(true);
 	await context.setOffline(true);
-	await page.getByRole("button", { name: "Run the duplicate example" }).click();
-	const value = await page.locator("#example-result").innerText();
-	expect(JSON.parse(value)).toEqual(scenario.expected);
+	for (const [id, index] of [
+		["run-example", 0],
+		["run-late", 1],
+		["run-conflict", 2],
+		["run-example", 0],
+	] as const) {
+		await page.locator(`#${id}`).click();
+		const value = await page.locator("#example-result").innerText();
+		expect(JSON.parse(value)).toEqual(scenarios[index].expected);
+	}
 });

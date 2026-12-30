@@ -1,8 +1,19 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.26"
+    version: "1.4.1.27"
     commit: pending
     status: prepared
+    title: "feat(agents): build the tracking auditor independently of the training app"
+    details: |-
+      Move the guide, browser entry, skill and schemas under the auditor. Build a static trial site with Node alone. Copy only the 13 shared files into the training site and preserve canonical URLs, search ownership and the MCP v1.1.0 checksum.
+      Run all three synthetic examples locally. Check deterministic builds, links, skill integrity and stale files. Include an EU staging configuration with noindex. No provider, DNS or billing changes.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.26"
+    commit: 19e4a390eaec942fb75ac007cc16cf6981978e92
+    status: committed
     title: "fix(privacy): prevent caching of signed-in account exports"
     details: |-
       Set private, no-store before session lookup and test the signed-in

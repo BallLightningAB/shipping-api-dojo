@@ -1,6 +1,6 @@
 meta:
-  release: "1.4.1.26"
-  tracking_replay_status: free-browser-and-mcp-discovery-pilot
+  release: "1.4.1.27"
+  tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
   project_status: parked-artifact
   production_auth_status: never-established

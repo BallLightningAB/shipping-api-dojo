@@ -107,6 +107,9 @@
 				monospace;
 			overflow-wrap: anywhere;
 		}
+		blockquote {
+			overflow-wrap: anywhere;
+		}
 		pre {
 			padding: 1.2rem;
 			color: #fcf9e9;
@@ -138,6 +141,7 @@
 			background: #e2ede6;
 		}
 		button {
+			margin: 0 0.3rem 0.5rem 0;
 			font: inherit;
 			cursor: pointer;
 		}
@@ -230,6 +234,8 @@
 			<button hidden id="run-example" type="button">
 				Run the duplicate example
 			</button>
+			<button hidden id="run-late" type="button">Run the late scan</button>
+			<button hidden id="run-conflict" type="button">Run the conflict</button>
 			<pre id="example-result" aria-live="polite" hidden></pre>
 			<p>
 				The evaluator compares timestamps exactly, with no clock-skew allowance.
@@ -239,7 +245,7 @@
 			<p>
 				These are decisions about the supplied batch. They cannot establish
 				where a parcel is now. See
-				<a href="/wiki/webhook-replay-and-ordering"
+				<a href="https://shipping.apidojo.app/wiki/webhook-replay-and-ordering"
 					>how webhook retries and ordering differ</a
 				>.
 			</p>
@@ -405,10 +411,16 @@
 				</li>
 			</ul>
 			<p class="byline">
-				<a href="/privacy">Privacy</a>
-				· <a href="/cookies">Storage</a> · Published by
+				<strong>Privacy.</strong>
+				The auditor runs locally. It does not store or upload batches. The host
+				receives normal page requests, including your IP address. Use only
+				redacted inputs and check your agent’s data settings.
+				<a href="https://shipping.apidojo.app/privacy">Privacy</a>
+				· <a href="https://shipping.apidojo.app/cookies">Storage</a> · Published
+				by
 				<a href="https://balllightning.cloud">Ball Lightning AB</a>.
-				<a href="https://github.com/BallLightningAB/shipping-api-dojo"
+				<a
+					href="https://github.com/BallLightningAB/shipping-api-dojo/tree/main/tools/tracking-replay"
 					>TypeScript source</a
 				>
 				· <a href="/.well-known/agent-skills/index.json">Skill index</a> ·

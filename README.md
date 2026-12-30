@@ -12,6 +12,8 @@ Browser agents with WebMCP can call `audit_tracking_replay` on the [guide page](
 
 [Save a recurring audit instruction](https://shipping.apidojo.app/agents/tracking-replay.html#recurring) for ChatGPT or configure the verified server once for repeated webhook audits. Use the [tracking-replay skill](skills/tracking-replay/SKILL.md) and [three synthetic cases](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json) to check duplicate, late and conflicting scans without sending shipment data to the site.
 
+[Build the independent static site](tools/tracking-replay/README.md#build-the-independent-static-site) using only Node 24.12. The training application publishes the same guide and discovery files at their existing URLs.
+
 ## Current Product State
 
 This project is currently maintained primarily as an artifact. The

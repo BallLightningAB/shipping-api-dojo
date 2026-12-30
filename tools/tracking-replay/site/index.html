@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex">
+		<meta name="referrer" content="no-referrer">
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+		>
+		<title>Tracking webhook auditor | Shipping API Dojo</title>
+		<style>
+		body {
+			max-width: 52rem;
+			padding: 0 6vw 3rem;
+			margin: auto;
+			font:
+				1.075rem / 1.6 system-ui,
+				sans-serif;
+			color: #153832;
+			background: #f6f5ee;
+		}
+		header,
+		footer,
+		nav {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+			align-items: center;
+		}
+		header,
+		footer {
+			justify-content: space-between;
+			padding: 1.6rem 0;
+			font-size: 0.92rem;
+			border-bottom: 1px solid #bec9c1;
+		}
+		footer {
+			border-top: 1px solid #bec9c1;
+			border-bottom: 0;
+		}
+		main {
+			padding: clamp(2rem, 7vw, 5rem) 0;
+		}
+		h1 {
+			max-width: 19ch;
+			margin: 0.8rem 0 1.4rem;
+			font:
+				400 clamp(2.45rem, 6.6vw, 4.6rem) / 1.07 Georgia,
+				serif;
+			letter-spacing: -0.03em;
+		}
+		p {
+			max-width: 60ch;
+		}
+		code {
+			font:
+				bold 0.97rem ui-monospace,
+				monospace;
+			color: #963d13;
+			overflow-wrap: anywhere;
+		}
+		a {
+			color: #145c50;
+			text-underline-offset: 4px;
+		}
+		nav {
+			margin: 2rem 0 2.8rem;
+		}
+		nav a {
+			display: inline-block;
+			padding: 0.7rem 1rem;
+			text-decoration: none;
+			border: 1px solid #153832;
+			border-radius: 4px;
+		}
+		nav a:first-child {
+			color: #fff;
+			background: #153832;
+		}
+		a:hover,
+		nav a:hover {
+			color: #153832;
+			background: #dce9df;
+		}
+		small {
+			display: block;
+			max-width: 65ch;
+		}
+		</style>
+	</head>
+	<body>
+		<header>
+			<strong>Shipping API Dojo</strong
+			><a href="/agents/tracking-replay.json">Agent manifest · JSON</a>
+		</header>
+		<main>
+			<code>audit_tracking_replay</code>
+			<h1>Should a late webhook change delivery status?</h1>
+			<p>
+				Compare a batch of shipment scans with a trusted snapshot. See which
+				events are duplicates, which warrant a fresh lookup and which need human
+				review.
+			</p>
+			<nav aria-label="Get started">
+				<a href="/agents/tracking-replay.html#examples">Try three examples →</a>
+				<a href="/agents/tracking-replay.html#mcp">Connect an MCP agent</a>
+			</nav>
+			<small
+				>Run locally in the browser or from the command line. Use redacted
+				events only. The auditor never contacts a carrier or changes a shipment.</small
+			>
+		</main>
+		<footer>
+			<a href="/agents/tracking-replay.html">Full guide</a
+			><a href="/agents/tracking-replay/SKILL.md">Agent skill</a
+			><a href="/agents/tracking-replay/scenarios.json">Test cases</a
+			><a href="https://shipping.apidojo.app/privacy">Privacy</a
+			><a
+				href="https://github.com/BallLightningAB/shipping-api-dojo/tree/main/tools/tracking-replay"
+				>Source · AGPL-3.0</a
+			>
+		</footer>
+	</body>
+</html>

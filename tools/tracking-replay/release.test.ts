@@ -7,7 +7,7 @@ import { test } from "node:test";
 const read = (path: string) =>
 	readFileSync(new URL(path, import.meta.url), "utf8");
 const json = (path: string) => JSON.parse(read(path));
-const docs = "../../public/agents/tracking-replay";
+const docs = "./site/agents/tracking-replay";
 test("standalone MCP distribution matches the published schemas and synthetic result", () => {
 	const build = spawnSync(process.execPath, ["release.ts", "--check-docs"], {
 		cwd: import.meta.dirname,

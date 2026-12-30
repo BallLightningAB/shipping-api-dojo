@@ -1,0 +1,4 @@
+# Staging only. Use the extracted tool directory as the source root.
+image: node:24.12.0
+command: node build-site.ts
+public: dist/site
