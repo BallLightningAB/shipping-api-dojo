@@ -167,7 +167,13 @@ function PrivacyPolicyPage() {
 						</li>
 						<li>
 							<strong>Resend</strong> handles transactional email delivery and
-							webhook event reporting.
+							webhook event reporting. Resend stores message content, delivery
+							logs and webhook data in the United States. Its{" "}
+							<a href="https://resend.com/security/gdpr">
+								transfer information
+							</a>{" "}
+							describes standard contractual clauses and its participation in
+							the EU–US Data Privacy Framework.
 						</li>
 					</ul>
 					<p>

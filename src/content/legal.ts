@@ -45,8 +45,8 @@ export const privacyOverviewSections: DisclosureCard[] = [
 		summary:
 			"When you sign in, we also store account, session, and progress records on our hosted services so progress can persist across sessions and devices.",
 		details: [
-			"Better Auth manages sign-in, password reset, magic-link flows, and cookie-backed sessions.",
-			"Signed-in progress is stored in our hosted database together with merge-event records used when local anonymous progress is synced into an account.",
+			"Better Auth manages sign-in, password resets and magic links. Session records can include your IP address and browser information. An active session can renew after one day and expires after 30 days without renewal.",
+			"We store signed-in progress, practice seeds that reproduce your exercises, and snapshots from merging browser progress into your account.",
 			"Entitlement and subscription state can also be associated with your account when paid features are enabled.",
 		],
 	},
@@ -128,7 +128,7 @@ export const serverRecordItems: StorageDisclosureItem[] = [
 			"While the account remains active, subject to deletion-request handling and operational exceptions.",
 		when: "When a signed-in user syncs progress or when anonymous local progress is merged into an account.",
 		where:
-			"Hosted database records for `user_progress` and `progress_merge_events`.",
+			"Hosted database records for `user_progress`, `practice_seeds` and `progress_merge_events`.",
 	},
 	{
 		name: "Subscriptions, entitlements, and billing events",
@@ -178,7 +178,7 @@ export const retentionSummaryItems: RetentionSummaryItem[] = [
 			"Kept while the account is active and while the service needs it to provide account features.",
 		notes: [
 			"Deletion requests are handled manually in this phase so we can review linked progress, auth, billing, and support records together.",
-			"Some minimal security or backup traces may persist temporarily after a request until the relevant logs and backups expire.",
+			"Session expiry ends access. Account deletion is a separate process. The database is configured for six hours of point-in-time recovery. Logs and other provider backups may have different retention periods.",
 		],
 	},
 	{
@@ -186,7 +186,7 @@ export const retentionSummaryItems: RetentionSummaryItem[] = [
 		retention:
 			"Kept as long as needed for accounting, tax, fraud prevention, contractual record-keeping, or dispute handling.",
 		notes: [
-			"These records are not all immediately erasable on request.",
+			"New callback records keep event and subscription references, types and processing times. Older records may include more of the original billing notification.",
 			"Where deletion is restricted, we will explain the legal or operational basis for retaining the record.",
 		],
 	},
@@ -195,7 +195,7 @@ export const retentionSummaryItems: RetentionSummaryItem[] = [
 		retention:
 			"Kept as long as needed to operate email safely, investigate delivery problems, and maintain suppression hygiene.",
 		notes: [
-			"Bounce and complaint records may be retained even if other account data is removed.",
+			"New delivery records can include the recipient, account reference, provider identifier, event type and time. Older records may contain the original email notification. Bounce and complaint records may remain after account closure.",
 			"This helps prevent repeated delivery attempts to unsafe or unavailable destinations.",
 		],
 	},

@@ -1,8 +1,19 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.27"
+    version: "1.4.1.28"
     commit: pending
     status: prepared
+    title: "fix(privacy): minimise webhook records and rehearse account erasure"
+    details: |-
+      Stop copying full callback bodies into new billing, subscription and delivery records. Require Resend signature verification and avoid logging provider or SQL errors in both callback handlers. Preserve existing records.
+      Test signed deliveries, replay handling, account isolation, a linked financial hold and rollback using in-memory migrations. Clarify public retention and transfer disclosures and record outstanding processor checks.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.27"
+    commit: 160abb12ff8c24f7d3a1aa9691f8903e60a9ee16
+    status: committed
     title: "feat(agents): build the tracking auditor independently of the training app"
     details: |-
       Move the guide, browser entry, skill and schemas under the auditor. Build a static trial site with Node alone. Copy only the 13 shared files into the training site and preserve canonical URLs, search ownership and the MCP v1.1.0 checksum.

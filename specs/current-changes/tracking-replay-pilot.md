@@ -70,3 +70,9 @@ The account export GET lacked explicit cache directives in five synthetic sessio
 - #50 now tracks the separated tool. Its source, discovery files, license, browser build and three local examples live under tools/tracking-replay. The standalone build needs only Node 24.12.0. Its 15-file staging directory excludes the training app, search proof, accounts and provider integrations. The training build publishes 13 shared files and owns all other routes.
 - 54 tool tests passed, including a clean build with no application or installed dependencies. The versioned MCP checksum is unchanged. Check #50 for the final production SHA and smoke results.
 - Keep the existing hostname. No trial provisioning until company use, the processing agreement and a zero-charge ceiling are confirmed. Keep the 70 canonical routes, rights contacts and existing callbacks available. Validate host response headers, rollback and search ownership before any cutover. Issue #40 remains separate.
+
+## Privacy and EU hosting follow-up | 30 December 2026
+
+- #52 merged as 160abb12ff8c24f7d3a1aa9691f8903e60a9ee16. Production dpl_29cBKC5N9StYL192WqY3VeVSbuiM matched all 13 shared files and all 70 canonical routes twice. Both CodeQL analyses reported zero results.
+- #50 covers new callback minimisation, fail-closed delivery verification, a synthetic erasure and rollback rehearsal, and the [rights and processor register](privacy-operations.md). Production account testing is deferred. Historical records remain unchanged.
+- The provider inquiry remains unsent. No provisioning, DNS changes, new account, billing or production erasure. See #50 for the final rollout and remaining evidence.
