@@ -29,3 +29,13 @@ We compared the first ten anonymous GitHub repository results in default order f
 | duplicate tracking events | Absent | Absent |
 
 Three broader web queries about out-of-order scans, conflicting IDs and support ticket decisions did not surface the project. Rankings change and each successful query had just three results. Controlled agent calls across restarts confirmed the three decisions and repeatability. They cannot establish organic installs, retention or demand. Keep this query set fixed for comparisons. Exclude release checks from any download analysis and look for independent integrations before funding a hosted service.
+
+## Search and browser access | 30 December 2026
+
+[PR #46](https://github.com/BallLightningAB/shipping-api-dojo/pull/46) shipped v1.1.0 at `c610066dda8f14e0d94541975c63a05c175aa912`. Production matched twice over a minute apart. The current guide uses the same audit rules. The release executable stays pinned.
+
+Three unbranded web queries, a site-restricted query and the exact operation name did not surface the project in our sample. Direct HTTP requests with the Googlebot, OAI-SearchBot and ChatGPT-User names succeeded. These probes cannot verify indexing, citations or traffic from those services. The public guide now provides the answer, examples, source, limitations and a link from the homepage without requiring JavaScript.
+
+The web build generates a standalone browser script and an [Agent Skills Discovery v0.2.0 index](https://github.com/cloudflare/agent-skills-discovery-rfc) with a digest over the served Markdown bytes. Run `pnpm build:agents` before serving public/ directly. Development, Playwright and production build commands do this automatically. A compatible browser can register one read-only tool for the lifetime of the page. Discovery in a search result does not itself run the page or install a tool. The CLI and stdio client remain available independently.
+
+Regression checks cover the guide without JavaScript, the skill digest, a synthetic example without WebMCP, repeated calls using both browser registration interfaces, and checks for network or storage changes while offline. Do not equate controlled trials with external adoption.

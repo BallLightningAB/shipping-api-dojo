@@ -12,9 +12,9 @@ import { AnimatedGroup } from "@/components/motion-primitives/animated-group";
 import { TextEffect } from "@/components/motion-primitives/text-effect";
 import { ContinueBanner } from "@/components/progress/ContinueBanner";
 import { StreakBadge, XpBadge } from "@/components/progress/ProgressWidgets";
-import { generateCanonical } from "@/lib/seo/meta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { generateCanonical } from "@/lib/seo/meta";
 
 export const Route = createFileRoute("/")({
 	head: () => ({
@@ -164,6 +164,29 @@ function HomePage() {
 				</div>
 			</section>
 
+			<section
+				aria-labelledby="tracking-replay-heading"
+				className="border-border border-t bg-muted/40"
+			>
+				<div className="container mx-auto flex max-w-6xl flex-col gap-5 px-4 py-9 md:flex-row md:items-center md:justify-between">
+					<div className="max-w-2xl">
+						<h2 className="font-bold text-xl" id="tracking-replay-heading">
+							Did a late tracking webhook undo a delivery?
+						</h2>
+						<p className="mt-2 text-muted-foreground">
+							Check duplicate scans, out-of-order events and conflicting IDs
+							against a trusted shipment snapshot. The free replay tool runs in
+							your browser or locally with Node.js and MCP.
+						</p>
+					</div>
+					<Button asChild className="gap-2">
+						<a href="/agents/tracking-replay.html">
+							Audit tracking webhooks
+							<ArrowRight aria-hidden="true" className="size-4" />
+						</a>
+					</Button>
+				</div>
+			</section>
 			{/* Continue banner */}
 			<ClientOnly fallback={null}>
 				<section className="pb-8">

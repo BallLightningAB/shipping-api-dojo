@@ -28,7 +28,7 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: `pnpm exec vite dev --host 127.0.0.1 --port ${port}`,
+		command: `node scripts/build-agent-assets.mjs && pnpm exec vite dev --host 127.0.0.1 --port ${port}`,
 		url: baseURL,
 		reuseExistingServer: false,
 		timeout: 120_000,

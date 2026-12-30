@@ -1,8 +1,22 @@
 entries:
   - date: "2026-12-30"
-    version: "1.4.1.22"
+    version: "1.4.1.23"
     commit: pending
     status: prepared
+    title: "feat(agents): expose local tracking replay to browser agents and search"
+    details: |-
+      Add a direct homepage link and worked examples for late, duplicate
+      and conflicting tracking webhooks. Offer in-page WebMCP registration
+      with the shared evaluator, offline CLI instructions and a checksum
+      for the published skill. Exercise repeat calls, invalid inputs, static
+      discovery and fallback behavior. No public shipment endpoint or tracking.
+    refs:
+      - "#5"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.22"
+    commit: c610066dda8f14e0d94541975c63a05c175aa912
+    status: committed
     title: "feat(agents): improve MCP discovery and repeat shipment audits"
     details: |-
       Add modern MCP discovery alongside the existing initialization path.

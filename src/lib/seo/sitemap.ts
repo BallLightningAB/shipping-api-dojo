@@ -27,14 +27,16 @@ export interface SitemapEntry {
 
 interface StaticPage {
 	changefreq: SitemapEntry["changefreq"];
+	lastmod?: string;
 	path: string;
 	priority: string;
 }
 
 const STATIC_PAGES: StaticPage[] = [
-	{ path: "/", priority: "1.0", changefreq: "weekly" },
+	{ path: "/", lastmod: "2026-12-30", priority: "1.0", changefreq: "weekly" },
 	{
 		path: "/agents/tracking-replay.html",
+		lastmod: "2026-12-30",
 		priority: "0.9",
 		changefreq: "monthly",
 	},
@@ -53,6 +55,7 @@ const STATIC_PAGES: StaticPage[] = [
 export function buildSitemapEntries(): SitemapEntry[] {
 	const entries: SitemapEntry[] = STATIC_PAGES.map((page) => ({
 		loc: toAbsoluteUrl(page.path),
+		lastmod: page.lastmod,
 		changefreq: page.changefreq,
 		priority: page.priority,
 	}));

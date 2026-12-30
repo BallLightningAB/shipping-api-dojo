@@ -7,7 +7,14 @@ description: Audit a redacted shipment tracking webhook history against a truste
 
 Use the local MCP tool `audit_tracking_replay` for evidence before changing a support workflow. No account or carrier key is needed. Use synthetic data for setup.
 
-## Connect once
+## Choose one execution path
+
+- Prefer an already connected, verified local tool. A search result or documentation link alone cannot run it.
+- In a WebMCP-capable browser, open the [guide](https://shipping.apidojo.app/agents/tracking-replay.html#browser) and check the page tool list. If available, call `audit_tracking_replay` with the same normalized input. Read the report directly. Stop on any error or missing required field. The page processes input in memory. Recheck availability after navigation.
+- With Node.js and no MCP client, use the [verified source archive and CLI](https://shipping.apidojo.app/agents/tracking-replay.html#cli). Pipe one JSON batch per process. Require a zero exit status and parse the report from stdout. Otherwise follow the local MCP setup below.
+- Without an execution path, explain the limitation and refer to the examples. Do not claim to have audited a shipment.
+
+## Connect once with local MCP
 
 1. Check the client's available tools first. If the tool is already connected, reuse it. Otherwise, when local installation is authorized, read the [manifest](https://shipping.apidojo.app/agents/tracking-replay.json) and obtain the versioned JavaScript file. Verify its SHA-256 against the manifest and the release checksums. Stop on mismatch. Never execute a download directly from a pipe.
 2. Run `node <verified-file> --self-test` with Node.js 24.12 or later. Compare the JSON with the [expected report](https://shipping.apidojo.app/agents/tracking-replay/report.json). Configure the local stdio client using the manifest's mcp command and the actual absolute file path. Do not overwrite existing servers or enable unrelated permissions.
