@@ -1,8 +1,21 @@
 entries:
-  - date: "2026-12-30"
-    version: "1.4.1.28"
+  - date: "2026-12-31"
+    version: "1.4.1.29"
     commit: pending
     status: prepared
+    title: "feat(agents): prepare a deploybase staging build and record free hosting evidence"
+    details: |-
+      Add an opt-in static staging build using the deploybase header pattern.
+      Preserve the Statichost output, canonical URLs and current production preset.
+      Compare self-service processor agreements, regional limits and quota behavior.
+      Record isolated Node and Netlify trials and the pending Statichost response.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-30"
+    version: "1.4.1.28"
+    commit: e9cb34b5e7342d86690778bae91e7307b23f759c
+    status: committed
     title: "fix(privacy): minimise webhook records and rehearse account erasure"
     details: |-
       Stop copying full callback bodies into new billing, subscription and delivery records. Require Resend signature verification and avoid logging provider or SQL errors in both callback handlers. Preserve existing records.

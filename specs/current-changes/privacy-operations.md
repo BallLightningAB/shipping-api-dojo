@@ -1,6 +1,6 @@
 # Privacy operations for Shipping API Dojo
 
-Reviewed 30 December 2026. [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50) records verification and unresolved approvals. Keep personal data, tokens, signed contracts and correspondence out of GitHub. The operator is Ball Lightning AB. A monitored support mailbox and a backup owner still need confirmation.
+Reviewed 31 December 2026. [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50) records verification and unresolved approvals. Keep personal data, tokens, signed contracts and correspondence out of GitHub. The operator is Ball Lightning AB. A monitored support mailbox and a backup owner still need confirmation.
 
 ## Handling a rights request
 
@@ -25,6 +25,7 @@ Run `pnpm exec vitest run --config vitest.config.ts src/lib/account/privacy-rehe
 | Resend | [GDPR information](https://resend.com/security/gdpr) describes US processing, SCCs, DPF, a DPA at signup, 30 days for messages and logs on standard plans, and seven days for backups. Individual sent messages expire on schedule. | Confirm account plan, controller entity, executed copy, suppression and inbox scope. Replace or retire before an EU-only claim. |
 | Creem | [Privacy policy §5](https://www.creem.io/privacy) gives 3.5 years after termination for contracts, seven years for accounting and generally five years after the relationship for due diligence. | Identify controller and processor roles by purpose. Independently document any local accounting obligations. |
 | Sentry | Server diagnostics configured. Callback exceptions use fixed messages. [Data processing terms](https://docs.sentry.io/security-legal-pii/security/terms/). | Confirm organization region, plan, retention, filtering and agreement. Test other diagnostic paths before wider activation. |
-| Static EU staging | [Hobby limits](https://www.statichost.eu/faq/) trigger contact. The [DPA](https://www.statichost.eu/dpa/) requires signatures. | Keep the trial local pending company approval, a €0 ceiling, processing terms and review of subprocessors. |
+| Statichost | [Hobby limits](https://www.statichost.eu/faq/) trigger contact. The [DPA](https://www.statichost.eu/dpa/) requires signatures. | The company sent an inquiry. Awaiting confirmation of eligibility, a €0 ceiling and processing terms. |
+| Alternative hosting | [Self-service hosting review](hosting-alternatives.md) covers deploybase, Netlify, Eurobase and Cloudflare. | No account activated. Review actual terms at acceptance and validate an isolated preview before changing routes. |
 
 The app retains structured delivery and billing records in its own database. New rows omit nested provider payloads. Existing records need a separate restricted review and lawful retention schedule. No historical deletion, automatic expiry job or legal approval has been performed. Keep the authenticated production export check deferred. Keep the canonical hostname, rights contacts and all callback paths live during any staging work.

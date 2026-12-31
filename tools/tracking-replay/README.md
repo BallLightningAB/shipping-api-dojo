@@ -75,7 +75,9 @@ Released under the repository's AGPL-3.0 license. Include corresponding source a
 
 Copy this directory alone from a clean checkout, including the license. From that directory run `node build-site.ts` with Node 24.12.0. No install, application build, environment variables, credentials or database are needed. From the repository root the equivalent is `pnpm build:agent-site`. Run `node --test *.test.ts` for the offline distribution checks.
 
-Serve **only** `dist/site` at a separate test origin. Include the hidden `.well-known` directory. The supplied statichost.yml assumes the extracted source directory as its root. Keep the corresponding source archive with each build. The separate `dist/index.html` is a local demo.
+For a deploybase trial run `node build-site.ts --deploybase` and use **only** `dist/deploybase`. This changes the staging header pattern to `/*` as required by [deploybase](https://docs.deploybase.eu/concepts/deployments/#custom-response-headers). A dashboard upload publishes directly. For a test use a [CLI preview](https://docs.deploybase.eu/guides/deploy-prebuilt/) after the organization has accepted the terms. Neither build uploads files.
+
+For a Statichost trial serve **only** `dist/site` at a separate test origin. Include the hidden `.well-known` directory. The supplied statichost.yml assumes the extracted source directory as its root. Keep the corresponding source archive with each build. The separate `dist/index.html` is a local demo.
 
 - Configure the host to apply `_headers` to every response, including directory indexes. Verify noindex on the guide, MIME types for JavaScript, JSON and Markdown, no fallback on missing files, and no tracking injection. Keep the trial private if these checks fail. Noindex does not restrict access.
 - Keep production discovery URLs pointing at shipping.apidojo.app. The app builds the same files using `node scripts/build-agent-assets.mjs`, excluding staging headers and the standalone homepage. Editorial links and download links intentionally open the existing public sites.

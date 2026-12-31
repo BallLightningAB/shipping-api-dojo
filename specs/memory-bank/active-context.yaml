@@ -1,7 +1,8 @@
 meta:
-  release: "1.4.1.28"
+  release: "1.4.1.29"
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
+  hosting_review: specs/current-changes/hosting-alternatives.md
   privacy_operations: specs/current-changes/privacy-operations.md
   project_status: parked-artifact
   production_auth_status: never-established
