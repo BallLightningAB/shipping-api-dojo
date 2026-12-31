@@ -56,7 +56,7 @@ async function addPreviewNotice(files: Map<string, string>) {
 	metadata.preview = {
 		host: "Deploybase",
 		access:
-			"Ask the user before enabling WebMCP. Never accept on their behalf. Use the local CLI if declined.",
+			"Private team preview. Sign-in sets access cookies. Ask the user before enabling WebMCP. Never accept on their behalf. Use the local CLI if declined.",
 		privacy:
 			"Page requests expose IP, user agent, URL and referrer. CDN logs last three days in Germany, server logs seven days. EEA delivery by default. Global DNS and public file copies. Never send input in a URL.",
 	};
@@ -101,7 +101,12 @@ export async function buildSite(
 	const destination =
 		profile === "deploybase" ? join(base, "dist/deploybase") : output;
 	const files = new Map<string, string>();
-	for (const name of [...documents, ...staging]) {
+	const pages = [...documents, ...staging];
+	if (profile === "deploybase") {
+		// Provider-generated errors omit our CSP and frame policy on previews.
+		pages.push("404.html");
+	}
+	for (const name of pages) {
 		files.set(
 			name,
 			(await readFile(join(base, "site", name), "utf8")).replaceAll(

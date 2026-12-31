@@ -94,10 +94,18 @@ test("builds a reproducible staging site without the course, secrets or package 
 		`/${read("_headers")}`
 	);
 	assert.ok(read("_headers").startsWith("*\n"));
+	const missing = readFileSync(join(alternate, "404.html"), "utf8");
+	assert.equal(
+		missing,
+		readFileSync(join(cwd, "site/404.html"), "utf8").replaceAll("\r\n", "\n")
+	);
+	assert.ok(missing.includes('content="noindex, nofollow"'));
+	assert.ok(!missing.includes("<script"));
 	const notice = readFileSync(join(cwd, "preview-notice.html"), "utf8")
 		.replaceAll("\r\n", "\n")
 		.trim();
 	assert.ok(notice.includes("three days") && notice.includes("seven days"));
+	assert.ok(notice.includes("ten-minute cookie"));
 	const links = Array.from(notice.matchAll(attributes), (match) => match[1]);
 	assert.deepEqual(links, [
 		"https://github.com/BallLightningAB/shipping-api-dojo/tree/codex/issue-50-deploybase-acceptance/tools/tracking-replay",

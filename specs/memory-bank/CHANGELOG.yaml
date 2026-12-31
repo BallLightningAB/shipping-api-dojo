@@ -1,8 +1,22 @@
 entries:
   - date: "2026-12-31"
-    version: "1.4.1.33"
+    version: "1.4.1.34"
     commit: pending
     status: prepared
+    title: "fix(agents): protect Deploybase preview errors and disclose sign-in cookies"
+    details: |-
+      Stage only the opt-in auditor on the private Free preview with statistics disabled.
+      Add a custom preview error page to apply CSP and framing protection to 404s.
+      Explain the hosting gate and ten-minute sign-in state cookie before navigation.
+      Verify 15 served files, nine negative routes, synthetic agent access and rollback.
+      Keep Vercel production, canonical URLs and the default static build unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.33"
+    commit: 1b90ffdd23669ecfe37f6b78658f356faae56c59
+    status: committed
     title: "test(agents): compare all preview notice destinations exactly"
     details: |-
       Verify the complete ordered set of notice links including the source,
