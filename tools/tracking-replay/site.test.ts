@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { shared } from "./build-site.ts";
 
 const unexpectedOutput = /Unexpected static output/;
+const previewAside = /<aside aria-label="Preview privacy"[\s\S]*?<\/aside>/g;
 const attributes = /(?:src|href)="([^"]+)"/g;
 const origin = "https://staging.invalid";
 const base = "agents/tracking-replay";
@@ -93,14 +94,16 @@ test("builds a reproducible staging site without the course, secrets or package 
 		`/${read("_headers")}`
 	);
 	assert.ok(read("_headers").startsWith("*\n"));
+	const notice = readFileSync(join(cwd, "preview-notice.html"), "utf8")
+		.replaceAll("\r\n", "\n")
+		.trim();
+	assert.ok(notice.includes("three days") && notice.includes("seven days"));
+	const links = Array.from(notice.matchAll(attributes), (match) => match[1]);
+	assert.ok(links.includes("https://deploybase.eu/subprocessors"));
 	for (const name of [...expected, "index.html"]) {
 		const preview = readFileSync(join(alternate, name), "utf8");
 		if (name === "index.html" || name === `${base}.html`) {
-			assert.ok(
-				preview.includes("Bunny.net") &&
-					preview.includes("three days") &&
-					preview.includes("seven days")
-			);
+			assert.deepEqual(preview.match(previewAside), [notice]);
 			assert.ok(!read(name).includes("Deploybase"));
 		} else if (name === `${base}.json`) {
 			const { preview: details, ...rest } = JSON.parse(preview);

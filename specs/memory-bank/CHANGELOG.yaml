@@ -1,8 +1,20 @@
 entries:
   - date: "2026-12-31"
-    version: "1.4.1.31"
+    version: "1.4.1.32"
     commit: pending
     status: prepared
+    title: "test(agents): verify the full preview privacy notice"
+    details: |-
+      Check the full formatted notice exactly once on each preview page.
+      Verify the provider disclosure link as a complete URL and preserve retention checks.
+      Address the PR #55 CodeQL report without changing the shipped files.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.31"
+    commit: 19a5d7ed9b0d85c531a88feab6fca48a019bcf2d
+    status: committed
     title: "feat(agents): require informed opt-in for Deploybase preview access"
     details: |-
       Record PR #54 squash dcfd57c05ab7779ca00d4d9b640380403a8e8f7b, production verification and closure of alerts 98 and 99.
