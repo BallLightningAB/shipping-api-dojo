@@ -99,7 +99,11 @@ test("builds a reproducible staging site without the course, secrets or package 
 		.trim();
 	assert.ok(notice.includes("three days") && notice.includes("seven days"));
 	const links = Array.from(notice.matchAll(attributes), (match) => match[1]);
-	assert.ok(links.includes("https://deploybase.eu/subprocessors"));
+	assert.deepEqual(links, [
+		"https://github.com/BallLightningAB/shipping-api-dojo/tree/codex/issue-50-deploybase-acceptance/tools/tracking-replay",
+		"mailto:info@balllightning.cloud",
+		"https://deploybase.eu/subprocessors",
+	]);
 	for (const name of [...expected, "index.html"]) {
 		const preview = readFileSync(join(alternate, name), "utf8");
 		if (name === "index.html" || name === `${base}.html`) {

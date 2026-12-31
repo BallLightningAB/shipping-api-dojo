@@ -1,8 +1,20 @@
 entries:
   - date: "2026-12-31"
-    version: "1.4.1.32"
+    version: "1.4.1.33"
     commit: pending
     status: prepared
+    title: "test(agents): compare all preview notice destinations exactly"
+    details: |-
+      Verify the complete ordered set of notice links including the source,
+      rights contact and subprocessor list. Reject added or modified destinations.
+      Keep the production and preview artifacts unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.32"
+    commit: edad02357bfaebd1482957c854bc03fb37f33e52
+    status: committed
     title: "test(agents): verify the full preview privacy notice"
     details: |-
       Check the full formatted notice exactly once on each preview page.
