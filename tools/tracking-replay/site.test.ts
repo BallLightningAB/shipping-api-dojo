@@ -53,8 +53,8 @@ test("builds a reproducible staging site without the course, secrets or package 
 			recursive: true,
 		});
 	}
-	const build = () =>
-		spawnSync(process.execPath, ["build-site.ts"], {
+	const build = (...args: string[]) =>
+		spawnSync(process.execPath, ["build-site.ts", ...args], {
 			cwd,
 			encoding: "utf8",
 			env: {},
@@ -83,6 +83,27 @@ test("builds a reproducible staging site without the course, secrets or package 
 	assert.deepEqual(manifest(), manifest());
 	assert.ok(read("_headers").includes("X-Robots-Tag: noindex"));
 	assert.ok(read("index.html").includes('content="noindex"'));
+	const trial = build("--deploybase");
+	assert.equal(trial.status, 0, trial.stderr);
+	const alternate = join(cwd, "dist/deploybase");
+	assert.equal(
+		readFileSync(join(alternate, "_headers"), "utf8"),
+		`/${read("_headers")}`
+	);
+	assert.ok(read("_headers").startsWith("*\n"));
+	for (const name of [...expected, "index.html"]) {
+		assert.equal(readFileSync(join(alternate, name), "utf8"), read(name), name);
+	}
+	assert.notEqual(build("--unknown").status, 0);
+	writeFileSync(join(alternate, ".env"), "test only");
+	assert.match(build("--deploybase").stderr, unexpectedOutput);
+	const policy = join(cwd, "site/_headers");
+	const original = readFileSync(policy, "utf8");
+	writeFileSync(policy, original.replace("noindex", "index"));
+	assert.ok(
+		build("--deploybase").stderr.includes("Review staging header rules")
+	);
+	writeFileSync(policy, original);
 	const [skill] = JSON.parse(read(discovery)).skills;
 	assert.equal(skill.url, `/${base}/SKILL.md`);
 	assert.equal(

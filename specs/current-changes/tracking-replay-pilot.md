@@ -76,3 +76,10 @@ The account export GET lacked explicit cache directives in five synthetic sessio
 - #52 merged as 160abb12ff8c24f7d3a1aa9691f8903e60a9ee16. Production dpl_29cBKC5N9StYL192WqY3VeVSbuiM matched all 13 shared files and all 70 canonical routes twice. Both CodeQL analyses reported zero results.
 - #50 covers new callback minimisation, fail-closed delivery verification, a synthetic erasure and rollback rehearsal, and the [rights and processor register](privacy-operations.md). Production account testing is deferred. Historical records remain unchanged.
 - The provider inquiry remains unsent. No provisioning, DNS changes, new account, billing or production erasure. See #50 for the final rollout and remaining evidence.
+
+## Self-service hosting review | 31 December 2026
+
+- #53 merged at e9cb34b5e7342d86690778bae91e7307b23f759c. Production deployment dpl_DtEGPZbRMBSb3mdrRUxXs6cktchT passed two checks of all 70 canonical routes and 16 static files. Both CodeQL analyses reported zero results.
+- #50 now records the company’s sent Statichost inquiry and [alternatives](hosting-alternatives.md). The optional deploybase preview configuration passed local verification and preserves the 14 served files. Free omits HTTP functions. Node and Netlify builds each passed the 70 canonical and 16 file checks in isolation.
+- No account, contract, DNS change or migration. Keep the existing provider and #40 activation checks separate.
+- The hosting build audit found four glob advisories and one js-yaml advisory on the #53 baseline. The scoped fixes passed a frozen install, direct consumer checks and both pnpm audits. Recheck Dependabot #98 and #99 after release. Local validation does not close alerts on main.
