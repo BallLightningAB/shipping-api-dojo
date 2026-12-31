@@ -1,8 +1,21 @@
 entries:
   - date: "2026-12-31"
-    version: "1.4.1.29"
+    version: "1.4.1.30"
     commit: pending
     status: prepared
+    title: "fix(deps): patch glob and js-yaml used by the build toolchain"
+    details: |-
+      Update the two existing scoped glob overrides to 15.0.14 and pin js-yaml
+      4.3.3 for xmlbuilder2. Both full and production audits are clean locally.
+      Verify the frozen install, both glob consumers and YAML parsing on Node 24.
+      Production and GitHub alert resolution remain subject to release.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.29"
+    commit: b54e02b3e12243f7290b731640b87d5c232fd585
+    status: committed
     title: "feat(agents): prepare a deploybase staging build and record free hosting evidence"
     details: |-
       Add an opt-in static staging build using the deploybase header pattern.
