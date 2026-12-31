@@ -12,7 +12,7 @@ function checkBatch(input: unknown) {
 	}
 }
 
-const tool = {
+export const tool = {
 	name: "audit_tracking_replay",
 	description:
 		"Check duplicate, late or conflicting shipment tracking webhooks for one leg against a trusted snapshot. Supply only redacted events. Never include tracking numbers, personal data or credentials. Runs in this page. No carrier lookup or changes.",
@@ -37,7 +37,7 @@ function getContext(host: Document | Navigator) {
 	return null;
 }
 
-async function register() {
+export async function register() {
 	const status = document.getElementById("browser-status");
 	try {
 		const registerTool = getContext(document) ?? getContext(navigator);
@@ -69,4 +69,3 @@ for (const [i, id] of ["run-example", "run-late", "run-conflict"].entries()) {
 		});
 	}
 }
-register();

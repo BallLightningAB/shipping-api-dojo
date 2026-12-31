@@ -48,6 +48,8 @@ test("builds a reproducible staging site without the course, secrets or package 
 		"schema.ts",
 		"audit.ts",
 		"browser.ts",
+		"preview.ts",
+		"preview-notice.html",
 	]) {
 		cpSync(join(import.meta.dirname, name), join(cwd, name), {
 			recursive: true,
@@ -92,8 +94,30 @@ test("builds a reproducible staging site without the course, secrets or package 
 	);
 	assert.ok(read("_headers").startsWith("*\n"));
 	for (const name of [...expected, "index.html"]) {
-		assert.equal(readFileSync(join(alternate, name), "utf8"), read(name), name);
+		const preview = readFileSync(join(alternate, name), "utf8");
+		if (name === "index.html" || name === `${base}.html`) {
+			assert.ok(
+				preview.includes("Bunny.net") &&
+					preview.includes("three days") &&
+					preview.includes("seven days")
+			);
+			assert.ok(!read(name).includes("Deploybase"));
+		} else if (name === `${base}.json`) {
+			const { preview: details, ...rest } = JSON.parse(preview);
+			assert.ok(details.access.includes("Never accept on their behalf"));
+			assert.deepEqual(rest, JSON.parse(read(name)));
+		} else if (name === `${base}/browser.js`) {
+			assert.ok(preview.includes("startPreview(tool,"));
+			assert.ok(!read(name).includes("startPreview"));
+		} else {
+			assert.equal(preview, read(name), name);
+		}
 	}
+	const previewGuide = readFileSync(join(alternate, `${base}.html`), "utf8");
+	assert.ok(
+		previewGuide.includes('id="allow-tool" hidden') &&
+			previewGuide.includes('id="decline-tool" hidden')
+	);
 	assert.notEqual(build("--unknown").status, 0);
 	writeFileSync(join(alternate, ".env"), "test only");
 	assert.match(build("--deploybase").stderr, unexpectedOutput);

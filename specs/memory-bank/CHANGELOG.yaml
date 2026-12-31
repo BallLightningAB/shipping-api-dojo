@@ -1,8 +1,21 @@
 entries:
   - date: "2026-12-31"
-    version: "1.4.1.30"
+    version: "1.4.1.31"
     commit: pending
     status: prepared
+    title: "feat(agents): require informed opt-in for Deploybase preview access"
+    details: |-
+      Record PR #54 squash dcfd57c05ab7779ca00d4d9b640380403a8e8f7b, production verification and closure of alerts 98 and 99.
+      Add a separate offline invitation, hosting disclosures and a reversible per-page WebMCP choice for Deploybase previews.
+      Preserve local examples and CLI use, the default build and the production host.
+      Free account setup and remote preview validation are still pending.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.30"
+    commit: 5ab29f8c639394ea0b242d05b14b3b90e5b43a10
+    status: committed
     title: "fix(deps): patch glob and js-yaml used by the build toolchain"
     details: |-
       Update the two existing scoped glob overrides to 15.0.14 and pin js-yaml

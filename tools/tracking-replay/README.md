@@ -77,6 +77,10 @@ Copy this directory alone from a clean checkout, including the license. From tha
 
 For a deploybase trial run `node build-site.ts --deploybase` and use **only** `dist/deploybase`. This changes the staging header pattern to `/*` as required by [deploybase](https://docs.deploybase.eu/concepts/deployments/#custom-response-headers). A dashboard upload publishes directly. For a test use a [CLI preview](https://docs.deploybase.eu/guides/deploy-prebuilt/) after the organization has accepted the terms. Neither build uploads files.
 
+The Deploybase build also adds hosting limits to both HTML pages and the manifest. Browser-agent access starts off and can be withdrawn. Bundled cases and offline use remain available. Run `node preview-smoke.ts` with the repository Playwright installation to test the invitation, a deep link, refusal, cancellation during registration, withdrawal and reload at two widths.
+
+After verifying an actual preview origin, run `node preview-invite.ts https://YOUR-SLUG.previews.deploybase.eu` with the real hostname. Give testers the resulting `dist/preview-invitation.html` separately. It stays outside the upload and refuses to overwrite an existing invitation. Do not distribute raw preview URLs as a substitute. Opening one already contacts the host. Include a working link to the corresponding preview source before sharing.
+
 For a Statichost trial serve **only** `dist/site` at a separate test origin. Include the hidden `.well-known` directory. The supplied statichost.yml assumes the extracted source directory as its root. Keep the corresponding source archive with each build. The separate `dist/index.html` is a local demo.
 
 - Configure the host to apply `_headers` to every response, including directory indexes. Verify noindex on the guide, MIME types for JavaScript, JSON and Markdown, no fallback on missing files, and no tracking injection. Keep the trial private if these checks fail. Noindex does not restrict access.

@@ -42,6 +42,59 @@ function deploybaseHeaders(source: string) {
 	return ["/*", ...rules, ""].join("\n");
 }
 
+const guide = "agents/tracking-replay.html";
+const choice = `<p>WebMCP lets a browser agent run this auditor. Enable it only if you understand the hosting limits and agree to use redacted data. You can turn access off here. Reloading resets it. Neither action erases existing request logs. You can still <a href="#examples">try examples</a> or <a href="#cli">run offline</a>.</p>
+<button type="button" id="allow-tool" hidden>I understand and agree · Enable WebMCP</button>
+<button type="button" id="decline-tool" hidden>No thanks</button>`;
+
+async function addPreviewNotice(files: Map<string, string>) {
+	const notice = (await readFile(join(base, "preview-notice.html"), "utf8"))
+		.replaceAll("\r\n", "\n")
+		.trim();
+	const manifest = "agents/tracking-replay.json";
+	const metadata = JSON.parse(files.get(manifest) ?? "{}");
+	metadata.preview = {
+		host: "Deploybase",
+		access:
+			"Ask the user before enabling WebMCP. Never accept on their behalf. Use the local CLI if declined.",
+		privacy:
+			"Page requests expose IP, user agent, URL and referrer. CDN logs last three days in Germany, server logs seven days. EEA delivery by default. Global DNS and public file copies. Never send input in a URL.",
+	};
+	files.set(manifest, `${JSON.stringify(metadata, null, 2)}\n`);
+	const home = files.get("index.html") ?? "";
+	const page = files.get(guide) ?? "";
+	const status = '<p id="browser-status">';
+	if (
+		!(
+			home.includes('<nav aria-label="Get started">') &&
+			page.includes(status) &&
+			page.includes("</h1>") &&
+			notice.includes("Deploybase")
+		)
+	) {
+		throw new Error("Missing preview privacy notice or insertion point");
+	}
+	files.set(
+		"index.html",
+		home.replace(
+			'<nav aria-label="Get started">',
+			`${notice}\n<nav aria-label="Get started">`
+		)
+	);
+	files.set(
+		guide,
+		page
+			.replace(
+				"</h1>",
+				'</h1><p>Deploybase preview · <a href="#browser">Hosting limits and browser access</a></p>'
+			)
+			.replace(
+				status,
+				`${notice}\n${choice}\n<p id="browser-status" role="status">`
+			)
+	);
+}
+
 export async function buildSite(
 	profile: "statichost" | "deploybase" = "statichost"
 ) {
@@ -58,6 +111,7 @@ export async function buildSite(
 		);
 	}
 	if (profile === "deploybase") {
+		await addPreviewNotice(files);
 		files.set("_headers", deploybaseHeaders(files.get("_headers") ?? ""));
 	}
 	const artifact = files.get(skill);
@@ -78,7 +132,7 @@ export async function buildSite(
 		],
 	};
 	files.set(index, `${JSON.stringify(discovery, null, 2)}\n`);
-	files.set(browser, await browserScript("browser"));
+	files.set(browser, await browserScript("browser", profile === "deploybase"));
 	await mkdir(destination, { recursive: true });
 	// Reject stale files instead of publishing them or deleting an operator's data.
 	for (const item of await readdir(destination, {
