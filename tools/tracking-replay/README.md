@@ -126,6 +126,9 @@ The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file 
 The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.
 
 ```sh
+# Choose the exact primary for the deployment being verified.
+# For the branded cutover use origin=https://replay.apidojo.app
+# For the original release or rollback use the assigned address.
 origin=https://shipping-replay-staging.on.deploybase.dev
 revision=$(git rev-parse HEAD)
 node --test mirror.test.ts site.test.ts

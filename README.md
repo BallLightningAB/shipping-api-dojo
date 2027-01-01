@@ -208,9 +208,10 @@ The browser suite is intentionally narrow: it smoke-tests the home page, the lea
 
 ### Production Readiness Acceptance
 
-Before enabling paid production access, issue
-[#36](https://github.com/BallLightningAB/shipping-api-dojo/issues/36) requires
-one targeted acceptance pass beyond the normal unit/lint/build checks. Local
+New paid subscriptions are paused. The [public route checks](specs/current-changes/issue-40-manual-activation-checks.md)
+cover the free tool and existing account links. Before reactivating paid access, issue
+[#40](https://github.com/BallLightningAB/shipping-api-dojo/issues/40) tracks one
+targeted activation pass beyond the normal unit/lint/build checks. Local
 checks can validate the route, gating, and no-provider behavior; the provider
 checks below require the target deployment and service dashboards:
 
@@ -222,7 +223,7 @@ checks below require the target deployment and service dashboards:
 - Verify Neon schema/migration state against the target database.
 - Replay or send Creem test events for active, canceled, and past-due Pro
   subscriptions and confirm entitlement transitions.
-- Verify monthly and annual Pro Storefront CTAs from the deployed site.
+- Verify monthly and annual Pro Storefront CTAs only on an approved activation target.
 - Verify Resend transactional send plus webhook delivery.
 - Verify a Sentry test event with DSN configured and privacy scrubbing intact.
 - Smoke test the deployed home, plans, learning hubs, representative lesson,

@@ -136,3 +136,11 @@ The release uses a single manual owner dispatch on main. Verify the exact versio
 - [ ] Keep independent usage and recurring demand unconfirmed. The v1.1.0 aggregate GitHub counters included controlled verification downloads. At 16:15 UTC the executable and checksums each showed 5 and the source archive 2. Use these as a baseline only. Avoid adding visitor identifiers. Track opt-in feedback, independent reports and cross-service needs separately.
 
 Use `node tools/tracking-replay/verify-registry.ts` to repeat the metadata and search checks without credentials, batch data or downloads. At 21:15 UTC the approved metadata still matched and the same three queries returned the listing first.
+
+## Branded mirror preparation · 1 January 2027
+
+Shipping #60 shipped as 98fb6c68cf756ec7fe0991e4d12f725ada03b569. Ball Lightning #71 shipped as 9c46375962db2c4b42aef69a155d6a199177092e. Two production passes covered 52 localized routes and four direct portfolio links in each language.
+
+Deploybase Free has one site. The proposed primary replay.apidojo.app is registered with external DNS pending. Keep related replay capabilities on paths under this host. Keep shipping.apidojo.app for the account application and preserve the original setup URL and 70 canonical routes.
+
+Use the dashboard ownership TXT and DNS-only CNAME for replay alone. Wait for TLS. Retain the previous deployment and register no additional sites. Verify the branded 17-file bundle against the exact release revision. Keep analytics off and noindex during validation. Check the primary twice with verify-mirror.ts and verify the legacy alias separately. On failure restore the assigned primary and previous deployment before detaching any new DNS. Do not publish verification tokens in project tracking.

@@ -1,8 +1,11 @@
 meta:
-  release: "1.4.1.41"
+  release: "1.4.1.42"
+  replay_domain: replay.apidojo.app
+  replay_domain_status: registered-pending-dns-and-tls
+  portfolio_release: 9c46375962db2c4b42aef69a155d6a199177092e
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
-  last_verified_production: cdd3a586cb017c6f72df0880e43a99a69d6c17ba
+  last_verified_production: 98fb6c68cf756ec7fe0991e4d12f725ada03b569
   registry_release: "io.github.BallLightningAB/shipment-tracking-webhook-replay@1.1.0"
   registry_verifier: tools/tracking-replay/verify-registry.ts
   registry_metadata: tools/tracking-replay/server.json
@@ -164,7 +167,7 @@ roadmap:
         - id: final-production-readiness
           issue: "#36"
           title: "Final v2 production readiness: public plans, Creem storefront, sign-in, and integration acceptance"
-          status: implemented
+          status: done
           priority: high
           links:
             issue: "https://github.com/BallLightningAB/shipping-api-dojo/issues/36"
@@ -172,7 +175,8 @@ roadmap:
             - id: manual-activation-checks
               issue: "#40"
               title: "Manual Activation Checks"
-              status: planned
+              status: in-progress
+              evidence: specs/current-changes/issue-40-manual-activation-checks.md
               links:
                 issue: "https://github.com/BallLightningAB/shipping-api-dojo/issues/40"
       remaining_deliverables: []
