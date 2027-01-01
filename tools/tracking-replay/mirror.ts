@@ -2,14 +2,13 @@ import { readFile } from "node:fs/promises";
 
 // The existing Free project slug includes "-staging" even on its assigned public hostname.
 const address = "https://shipping-replay-staging.on.deploybase.dev";
+const whitespace = /\s+/g;
 const revision = /^[a-f\d]{40}$/;
 const course = "https://shipping.apidojo.app";
 const source = "https://github.com/BallLightningAB/shipping-api-dojo/tree/";
 const guide = "agents/tracking-replay.html";
 const manifest = "agents/tracking-replay.json";
 const skill = "agents/tracking-replay/SKILL.md";
-const permission =
-	"Ask the user before enabling WebMCP. Never accept on their behalf. If declined, use the local CLI or examples.";
 const privacy =
 	"Never put data in URLs. Use redacted inputs only. Deploybase and Bunny.net receive request metadata. EEA delivery by default, global DNS and public replicas. Read the hosting notice before use.";
 
@@ -22,11 +21,7 @@ export function mirrorOptions(origin: string, commit: string) {
 	return { origin, commit };
 }
 
-export async function prepareMirror(
-	files: Map<string, string>,
-	options: ReturnType<typeof mirrorOptions>
-) {
-	const { origin, commit } = mirrorOptions(options.origin, options.commit);
+async function readNotice() {
 	const notice = (
 		await readFile(new URL("mirror-notice.html", import.meta.url), "utf8")
 	)
@@ -44,10 +39,22 @@ export async function prepareMirror(
 			throw new Error("Missing required hosting disclosure");
 		}
 	}
-	const access = `${privacy} ${permission} ${origin}/#hosting`;
-	const metadata = JSON.parse(
+	return notice;
+}
+
+export async function prepareMirror(
+	files: Map<string, string>,
+	options: ReturnType<typeof mirrorOptions>
+) {
+	const { origin, commit } = mirrorOptions(options.origin, options.commit);
+	const notice = await readNotice();
+	const access = `${privacy} ${origin}/#hosting`;
+	const { browserAccess: permission, ...metadata } = JSON.parse(
 		(files.get(manifest) ?? "").replaceAll(course, origin)
 	);
+	if (!permission?.includes("Never accept on their behalf")) {
+		throw new Error("Missing browser access guidance");
+	}
 	metadata.hosting = {
 		origin,
 		privacy,
@@ -59,17 +66,14 @@ export async function prepareMirror(
 	for (const name of ["llms.txt", skill]) {
 		const text = (files.get(name) ?? "").replaceAll(course, origin);
 		const title = name === skill ? "# Tracking replay" : "# Shipping API Dojo";
-		if (!text.includes(title)) {
+		if (!(text.includes(title) && text.includes(permission))) {
 			throw new Error("Missing agent notice anchor");
 		}
 		files.set(name, text.replace(title, `${title}\n\n${access}`));
 	}
 	for (const name of ["index.html", guide]) {
 		const page = (files.get(name) ?? "")
-			.replaceAll(
-				`Open ${course}/${guide} and use`,
-				`Open ${origin}/${guide}. ${permission} With permission, use`
-			)
+			.replaceAll(`Open ${course}/${guide}.`, `Open ${origin}/${guide}.`)
 			.replaceAll(`${course}/privacy`, "#hosting")
 			.replaceAll(`${course}/cookies`, "#hosting")
 			.replaceAll(
@@ -78,7 +82,10 @@ export async function prepareMirror(
 			);
 		if (
 			name === guide &&
-			!page.includes(`Open ${origin}/${guide}. ${permission}`)
+			!(
+				page.includes(`Open ${origin}/${guide}.`) &&
+				page.replace(whitespace, " ").includes(permission)
+			)
 		) {
 			throw new Error("Missing agent permission instruction");
 		}

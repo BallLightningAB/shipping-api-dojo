@@ -8,7 +8,7 @@ Shipping API Dojo is a web-first, open-core learning product for shipping and ca
 
 [Check a replayed batch for duplicate or conflicting scans](tools/tracking-replay/README.md) with a local CLI, browser example, OpenAPI endpoint or MCP tool. Requires Node 24.12 or later and no carrier credentials. The auditor is separate from the hosted course.
 
-Browser agents with WebMCP can call `audit_tracking_replay` on the [guide page](https://shipping.apidojo.app/agents/tracking-replay.html#browser). The evaluator runs on the page without transmitting input. Keep all identifiers redacted. Agents with a local shell can [use the CLI](https://shipping.apidojo.app/agents/tracking-replay.html#cli) without an MCP client.
+After the user enables WebMCP, browser agents can call `audit_tracking_replay` on the [guide page](https://shipping.apidojo.app/agents/tracking-replay.html#browser). Leave that choice to the user on each page load. The evaluator runs on the page without transmitting input. Keep all identifiers redacted. Agents with a local shell can [use the CLI](https://shipping.apidojo.app/agents/tracking-replay.html#cli) without an MCP client.
 
 [Save a recurring audit instruction](https://shipping.apidojo.app/agents/tracking-replay.html#recurring) for ChatGPT or configure the verified server once for repeated webhook audits. Use the [tracking-replay skill](skills/tracking-replay/SKILL.md) and [three synthetic cases](https://shipping.apidojo.app/agents/tracking-replay/scenarios.json) to check duplicate, late and conflicting scans without sending shipment data to the site.
 

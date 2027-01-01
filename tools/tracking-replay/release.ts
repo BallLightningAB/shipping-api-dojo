@@ -54,6 +54,8 @@ const manifest = {
 	documentation: `${docs}.html`,
 	source,
 	execution: "local",
+	browserAccess:
+		"Ask the user to enable WebMCP themselves. Never accept on their behalf. If declined, use the local CLI or examples.",
 	runtime: "Node.js >=24.12.0",
 	download: release + filename,
 	sha256: createHash("sha256").update(script).digest("hex"),

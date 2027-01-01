@@ -49,7 +49,6 @@ test("builds a reproducible staging site without the course, secrets or package 
 		"schema.ts",
 		"audit.ts",
 		"browser.ts",
-		"preview.ts",
 		"mirror.ts",
 		"mirror-notice.html",
 		"preview-notice.html",
@@ -88,6 +87,14 @@ test("builds a reproducible staging site without the course, secrets or package 
 	assert.deepEqual(manifest(), manifest());
 	assert.ok(read("_headers").includes("X-Robots-Tag: noindex"));
 	assert.ok(read("index.html").includes('content="noindex"'));
+	for (const name of [
+		`${base}.html`,
+		`${base}.json`,
+		`${base}/SKILL.md`,
+		"llms.txt",
+	]) {
+		assert.ok(read(name).includes("Never accept on their behalf"), name);
+	}
 	const trial = build("--deploybase");
 	assert.equal(trial.status, 0, trial.stderr);
 	const alternate = join(cwd, "dist/deploybase");
@@ -124,8 +131,8 @@ test("builds a reproducible staging site without the course, secrets or package 
 			assert.ok(details.access.includes("Never accept on their behalf"));
 			assert.deepEqual(rest, JSON.parse(read(name)));
 		} else if (name === `${base}/browser.js`) {
-			assert.ok(preview.includes("startPreview(tool,"));
-			assert.ok(!read(name).includes("startPreview"));
+			assert.equal(preview, read(name));
+			assert.ok(preview.includes("requestPermission(tool,"));
 		} else {
 			assert.equal(preview, read(name), name);
 		}

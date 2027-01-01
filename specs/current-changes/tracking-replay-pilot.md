@@ -95,3 +95,13 @@ The account export GET lacked explicit cache directives in five synthetic sessio
 
 - [Deploybase verification](hosting-alternatives.md#verified-private-staging--31-december-2026) covers the protected opt-in build, access cookie, custom error responses and exact restoration. Five preview deployments, zero production deployments. No repository connection, platform analytics, custom domain or billing changes.
 - The anonymous team gate blocks crawlers. The production guide remains available on the current hostname. All 70 canonical URLs and 16 files passed at 20:44 UTC. No human acceptance, live export or production callback testing is implied. Keep #50 open.
+
+## Canonical production and discovery | 1 January 2027
+
+[PR #55](https://github.com/BallLightningAB/shipping-api-dojo/pull/55) was squash merged as [fbfb94f](https://github.com/BallLightningAB/shipping-api-dojo/commit/fbfb94f66880334afe1eb398f8418d850444fc99). Vercel deployment `dpl_J9NyutY7eYVpZ687VXX3c8teYVGb` was Ready in Frankfurt. At 11:09 and 11:13 UTC the 70 self-canonical URLs, 16 files, rights contact and signed-out checks passed. Both audits and Gitleaks passed, both main CodeQL analyses had zero results and there were no open Dependabot, code or secret alerts. All 255 local tests passed on the merge.
+
+The [separate release](hosting-alternatives.md#public-deploybase-release--1-january-2027) remains on the verified b2b0588 archive. All 27 public HTTP checks passed again at 11:09 UTC. The verified MCP executable returned the expected three decisions and the same first decision on repeat. No new mirror upload, DNS or account changes.
+
+Search Console reported 70 sitemap URLs and a successful live smartphone fetch of the original guide with indexing allowed. URL inspection still reported an unknown URL. The indexing request returned a submission error. Keep the mirror out of the index and check the original guide again after a crawl. No evidence yet of organic discovery or repeat demand.
+
+The follow-up for #50 extends the mirror's permission choice to the original guide. Confirm hosted response headers and regenerated skill digest before release. Verify again against the production hostname after merge. The browser change has no effect on the published MCP executable.

@@ -9,16 +9,9 @@ const caseImport =
 	/^import scenarios from "\.\/site\/agents\/tracking-replay\/scenarios\.json" with\s*\{[^}]+\};/m;
 const unexpectedImport = /^import\s/m;
 // The local demo and the published tool share a closed set of modules.
-export async function browserScript(
-	entry: "demo" | "browser",
-	preview = false
-) {
+export async function browserScript(entry: "demo" | "browser") {
 	const modules: string[] = [];
-	const files = ["schema", "audit", entry];
-	if (preview) {
-		files.push("preview");
-	}
-	for (const file of files) {
+	for (const file of ["schema", "audit", entry]) {
 		const source = await readFile(
 			new URL(`./${file}.ts`, import.meta.url),
 			"utf8"
@@ -36,17 +29,10 @@ export async function browserScript(
 					"utf8"
 				)
 			);
-			if (!preview) {
-				js = `${js.trimEnd()}\nregister();`;
-			}
 			js = js.replace(
 				caseImport,
 				() => `const scenarios = ${JSON.stringify(inputs)};`
 			);
-		}
-		if (file === "preview") {
-			js +=
-				"\nstartPreview(tool, getContext(document) ?? getContext(navigator));";
 		}
 		if (unexpectedImport.test(js)) {
 			throw new Error("Unexpected browser dependency");

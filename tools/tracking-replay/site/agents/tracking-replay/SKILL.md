@@ -10,7 +10,7 @@ Use the local MCP tool `audit_tracking_replay` for evidence before changing a su
 ## Choose one execution path
 
 - Prefer an already connected, verified local tool. A search result or documentation link alone cannot run it.
-- In a WebMCP-capable browser, open the [guide](https://shipping.apidojo.app/agents/tracking-replay.html#browser) and check the page tool list. If available, call `audit_tracking_replay` with the same normalized input. Read the report directly. Stop on any error or missing required field. The page processes input in memory. Recheck availability after navigation.
+- In a WebMCP-capable browser, open the [guide](https://shipping.apidojo.app/agents/tracking-replay.html#browser) and check the page tool list. Ask the user to enable WebMCP themselves. Never accept on their behalf. If declined, use the local CLI or examples. If enabled, call `audit_tracking_replay` with the same normalized input. Read the report directly. Stop on any error or missing required field. The page processes input in memory. Recheck availability after navigation.
 - With Node.js and no MCP client, use the [verified source archive and CLI](https://shipping.apidojo.app/agents/tracking-replay.html#cli). Pipe one JSON batch per process. Require a zero exit status and parse the report from stdout. Otherwise follow the local MCP setup below.
 - Without an execution path, explain the limitation and refer to the examples. Do not claim to have audited a shipment.
 

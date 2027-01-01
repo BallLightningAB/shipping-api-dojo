@@ -45,10 +45,6 @@ function deploybaseHeaders(source: string) {
 }
 
 const guide = "agents/tracking-replay.html";
-const choice = `<p>WebMCP lets a browser agent run this auditor. Enable it only if you understand the hosting limits and agree to use redacted data. You can turn access off here. Reloading resets it. Neither action erases existing request logs. You can still <a href="#examples">try examples</a> or <a href="#cli">run offline</a>.</p>
-<button type="button" id="allow-tool" hidden>I understand and agree · Enable WebMCP</button>
-<button type="button" id="decline-tool" hidden>No thanks</button>`;
-
 async function addHostingNotice(
 	files: Map<string, string>,
 	mirror?: ReturnType<typeof mirrorOptions>
@@ -59,11 +55,11 @@ async function addHostingNotice(
 		: await addPreviewDetails(files);
 	const home = files.get("index.html") ?? "";
 	const page = files.get(guide) ?? "";
-	const status = '<p id="browser-status">';
+	const choice = '<p id="browser-permission">';
 	if (
 		!(
 			home.includes('<nav aria-label="Get started">') &&
-			page.includes(status) &&
+			page.includes(choice) &&
 			page.includes("</h1>") &&
 			notice.includes("Deploybase")
 		)
@@ -84,10 +80,7 @@ async function addHostingNotice(
 				"</h1>",
 				`</h1><p>${guideLabel} · <a href="#browser">Hosting limits and browser access</a></p>`
 			)
-			.replace(
-				status,
-				`${notice}\n${choice}\n<p id="browser-status" role="status">`
-			)
+			.replace(choice, `${notice}\n${choice}`)
 	);
 }
 
@@ -158,13 +151,7 @@ export async function buildSite(
 		],
 	};
 	files.set(index, `${JSON.stringify(discovery, null, 2)}\n`);
-	const script = await browserScript("browser", hosted);
-	files.set(
-		browser,
-		typeof profile === "object"
-			? script.replaceAll("on the preview page", "on this page")
-			: script
-	);
+	files.set(browser, await browserScript("browser"));
 	await mkdir(destination, { recursive: true });
 	// Reject stale files instead of publishing them or deleting an operator's data.
 	for (const item of await readdir(destination, {
