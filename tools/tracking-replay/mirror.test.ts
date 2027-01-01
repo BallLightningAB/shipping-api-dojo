@@ -8,6 +8,8 @@ import { mirrorOptions } from "./mirror.ts";
 import { verifyMirror } from "./verify-mirror.ts";
 
 const newline = /\r?\n/;
+const assignedHost = /shipping-replay-staging\.on\.deploybase\.dev/i;
+const brandedHost = /replay\.apidojo\.app/i;
 const assigned = "https://shipping-replay-staging.on.deploybase.dev";
 const branded = "https://replay.apidojo.app";
 for (const origin of [assigned, branded]) {
@@ -68,9 +70,9 @@ for (const origin of [assigned, branded]) {
 				].sort()
 			);
 			const first = await Promise.all(names.map(read));
-			const other = origin === assigned ? branded : assigned;
+			const forbiddenHost = origin === assigned ? brandedHost : assignedHost;
 			for (const body of first) {
-				assert.ok(!body.includes(other));
+				assert.doesNotMatch(body, forbiddenHost);
 			}
 			await buildSite(options, fixtures);
 			assert.deepEqual(await Promise.all(names.map(read)), first);

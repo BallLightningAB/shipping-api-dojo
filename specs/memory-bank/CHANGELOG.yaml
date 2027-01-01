@@ -1,8 +1,8 @@
 entries:
   - date: "2027-01-01"
     version: "1.4.1.42"
-    commit: pending
-    status: prepared
+    commit: 60b21a9195e0519d11939e3eacbbaa34afd39416
+    status: committed
     title: "feat(agents): support the branded replay host and rollback"
     details: |-
       Verify the #60 release and portfolio #71 in production. Preserve the course origin.
