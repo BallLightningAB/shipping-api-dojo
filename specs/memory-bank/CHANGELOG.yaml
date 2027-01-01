@@ -1,8 +1,23 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.37"
+    version: "1.4.1.38"
     commit: pending
     status: prepared
+    title: "test(privacy): verify the canonical agent release against its public build"
+    details: |-
+      Verified PR #56 squash dfe2cc75dfa51d498f6a3d714197d1efb6dc19e5 on main.
+      Vercel dpl_B83RL1bPmqTio45mQhF8fKzjpn8d passed 70 URLs and 16 file checks twice.
+      Tested the live guide at two widths with synthetic cases and no browser grant.
+      Main CodeQL and Gitleaks passed with no open security alerts at verification.
+      Add a repeatable read-only check for the 13 canonical agent assets and offline failure cases.
+      Keep the separate Deploybase release and outstanding controller and indexing checks visible.
+    refs:
+      - "#50"
+      - "#56"
+  - date: "2027-01-01"
+    version: "1.4.1.37"
+    commit: 557f25c81db5cc051d54a5f47ba5d90d8c9ac611
+    status: committed
     title: "fix(privacy): require a page-level choice before enabling WebMCP"
     details: |-
       Verified PR #55 squash fbfb94f66880334afe1eb398f8418d850444fc99 on main.
