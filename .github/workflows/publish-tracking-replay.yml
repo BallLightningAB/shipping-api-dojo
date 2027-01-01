@@ -1,0 +1,52 @@
+name: Publish tracking replay v1.1.0 to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: tracking-replay-registry-1-1-0
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'BallLightningAB/shipping-api-dojo' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'BallLightningAB' &&
+      github.triggering_actor == 'BallLightningAB'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Read the approved metadata at the dispatched commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: tools/tracking-replay/server.json
+          sparse-checkout-cone-mode: false
+
+      - name: Verify the metadata and the official publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5caeb5e1e9622ff039edce61aaa633711c47a3e4126a31a47d9694a92711804e  tools/tracking-replay/server.json' | sha256sum --check
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o publisher.tar.gz \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.68/mcp-publisher_linux_amd64.tar.gz
+          echo 'fa5afe0e023bebf4e009d22a719542de96854914d0337d4e619867196c31f362  publisher.tar.gz' | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+
+      - name: Validate online and publish only this version
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export HOME="$RUNNER_TEMP/registry-home"
+          mkdir "$HOME"
+          publisher="$RUNNER_TEMP/mcp-publisher"
+          "$publisher" login github-oidc
+          "$publisher" validate tools/tracking-replay/server.json --online
+          "$publisher" publish --skip-existing tools/tracking-replay/server.json

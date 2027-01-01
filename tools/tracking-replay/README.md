@@ -71,6 +71,12 @@ For contributor checks use the repository's frozen dependencies, `pnpm exec tsc 
 
 Released under the repository's AGPL-3.0 license. Include corresponding source and license when redistributing. See the repository LICENSE for terms.
 
+## MCP Registry metadata
+
+[`server.json`](server.json) identifies the local server as `io.github.balllightningab/shipment-tracking-webhook-replay`. Its [setup instructions](https://shipping.apidojo.app/agents/tracking-replay.html#mcp) link to the verified standalone release. A registry entry is for discovery. Use the existing local client configuration to run the server. Keep shipment data out of registry requests.
+
+The manual workflow is scoped to the approved 1.1.0 listing. Only the repository owner can dispatch it on main. The job checks the exact file and publisher hashes, uses a short-lived GitHub identity and runs online validation before publication. Disable the workflow after verifying the published version. Future changes require a separate release review.
+
 ## Check the live guide after release
 
 From a clean checkout of the exact revision on production, run `node tools/tracking-replay/verify-canonical.ts` from the repository root with Node 24.12 or later. No account or environment file is required. The command builds the expected files locally and makes 13 anonymous GET requests to the fixed origin `https://shipping.apidojo.app`. It never follows redirects or links from a response. The host can log request metadata. Run once after the deployment is ready and again after edge caches have settled.

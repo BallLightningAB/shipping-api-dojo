@@ -1,8 +1,23 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.38"
+    version: "1.4.1.39"
     commit: pending
     status: prepared
+    title: "chore(agents): publish the tracking webhook auditor metadata via GitHub OIDC"
+    details: |-
+      Verified PR #57 squash 493814b809acf26fd5225f9e21570f01d4ef9df3 on main.
+      Vercel dpl_9SuthqxwsaLCwATzQwRPkoi1rgRX passed the canonical release checks twice.
+      Both CodeQL analyses returned zero results. The separate mirror passed 27 checks twice.
+      Add the approved Shipment Tracking Webhook Auditor metadata for v1.1.0.
+      Limit registry publication to a manual owner dispatch on main with pinned inputs.
+      Retain local installation and redacted data handling. No hosted processing endpoint.
+    refs:
+      - "#50"
+      - "#57"
+  - date: "2027-01-01"
+    version: "1.4.1.38"
+    commit: 6af626d3db1397ee5e00f1e2fda379471d0e59a2
+    status: committed
     title: "test(privacy): verify the canonical agent release against its public build"
     details: |-
       Verified PR #56 squash dfe2cc75dfa51d498f6a3d714197d1efb6dc19e5 on main.

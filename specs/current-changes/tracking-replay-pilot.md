@@ -115,3 +115,11 @@ The follow-up for #50 extends the mirror's permission choice to the original gui
 - [ ] Neither Vercel integration metadata nor the production build log confirmed the active database branch. No credentials extracted. Confirm processor and backup terms, controller review, rights mailbox coverage and voluntary feedback. Keep the authenticated export check deferred.
 
 For the original guide, use the [release check](../../tools/tracking-replay/README.md#check-the-live-guide-after-release) on the matching revision. The check makes no account requests. Its offline tests inject failures without contacting the hosting provider. Check the independent mirror against its own archived revision.
+
+### Canonical release and registry preparation · 1 January 2027
+
+- [x] Squash merged #57 as [493814b](https://github.com/BallLightningAB/shipping-api-dojo/commit/493814b809acf26fd5225f9e21570f01d4ef9df3). Vercel `dpl_9SuthqxwsaLCwATzQwRPkoi1rgRX` served production in Frankfurt. The 13 canonical agent assets, 70 canonical routes, 16 file comparisons, rights contact and signed-out checks passed twice at 16:04 and 16:05 UTC. The separate Deploybase archive passed all 27 checks on both passes.
+- [x] Main Gitleaks passed and both CodeQL analyses reported zero results. The verified tree matches the tested PR.
+- [x] Approved the public title **Shipping API Dojo · Shipment Tracking Webhook Auditor** and the name `io.github.balllightningab/shipment-tracking-webhook-replay`. The updated file passed the official schema and anonymous registry validator. It points to the [existing installation guide](https://shipping.apidojo.app/agents/tracking-replay.html#mcp). It provides no hosted endpoint or automatic installation.
+
+The release uses a single manual owner dispatch on main. Verify the exact version and both unbranded searches against the registry after publication and disable the workflow. Record the outcome in [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50). Registry validation alone does not establish publication, rankings or usage.
