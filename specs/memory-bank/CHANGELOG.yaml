@@ -1,8 +1,24 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.36"
+    version: "1.4.1.37"
     commit: pending
     status: prepared
+    title: "fix(privacy): require a page-level choice before enabling WebMCP"
+    details: |-
+      Verified PR #55 squash fbfb94f66880334afe1eb398f8418d850444fc99 on main.
+      Vercel dpl_J9NyutY7eYVpZ687VXX3c8teYVGb passed 70 URLs and 16 file checks twice.
+      Both CodeQL analyses reported zero results. No open security alerts at verification.
+      The independent public Deploybase release passed another 27 checks. No mirror changes deployed.
+      Share one default-off browser tool across builds and block access in embedded pages.
+      Keep CLI and MCP independent. Test withdrawal, repeated use, storage and request behavior.
+      Google live fetch succeeded. Indexing and controller checks remain open.
+    refs:
+      - "#50"
+      - "#55"
+  - date: "2027-01-01"
+    version: "1.4.1.36"
+    commit: 344687dac5abd03accac4ddd969cb680c71640d4
+    status: committed
     title: "docs(privacy): record the verified Deploybase release and recovery steps"
     details: |-
       Published the free static agent mirror from b2b0588 with analytics off.

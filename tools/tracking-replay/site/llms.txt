@@ -1,6 +1,6 @@
 # Shipping API Dojo
 
-> Free browser, CLI and MCP tool for agents auditing duplicate, late or conflicting shipment tracking webhooks. The browser tool computes on the page without uploading inputs. Never submit shipment data to this website.
+> Free browser, CLI and MCP tool for agents auditing duplicate, late or conflicting shipment tracking webhooks. The browser tool computes on the page without uploading inputs. Never submit shipment data to this website. Ask the user to enable WebMCP themselves. Never accept on their behalf. If declined, use the local CLI or examples.
 
 ## Shipment tracking webhook replay
 

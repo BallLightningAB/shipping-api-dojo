@@ -7,6 +7,7 @@
   "documentation": "https://shipping.apidojo.app/agents/tracking-replay.html",
   "source": "https://github.com/BallLightningAB/shipping-api-dojo/tree/tracking-replay-v1.1.0/tools/tracking-replay",
   "execution": "local",
+  "browserAccess": "Ask the user to enable WebMCP themselves. Never accept on their behalf. If declined, use the local CLI or examples.",
   "runtime": "Node.js >=24.12.0",
   "download": "https://github.com/BallLightningAB/shipping-api-dojo/releases/download/tracking-replay-v1.1.0/shipping-replay-mcp-1.1.0.mjs",
   "sha256": "b123b5862796a8a0db5793eab12686fbf3125902bcfb5bc17bb8e6c1e0ae8140",

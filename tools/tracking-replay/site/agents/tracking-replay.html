@@ -250,7 +250,21 @@
 				>.
 			</p>
 			<h2 id="browser">Use the browser tool without installing a server</h2>
-			<p id="browser-status">
+			<p id="browser-permission">
+				WebMCP lets an agent use this tool on this page. The host receives
+				request metadata such as your IP address when you load it. Your agent
+				provider may process inputs separately. Read the
+				<a href="https://shipping.apidojo.app/privacy">privacy notice</a>
+				and use only redacted data. Turn access off here or reload to stop
+				further calls. This does not erase existing logs. You can always
+				<a href="#examples">try examples</a>
+				or <a href="#cli">run offline</a>.
+			</p>
+			<button type="button" id="allow-tool" hidden>
+				I understand and agree · Enable WebMCP
+			</button>
+			<button type="button" id="decline-tool" hidden>No thanks</button>
+			<p id="browser-status" role="status">
 				If WebMCP is unavailable, choose the CLI or local MCP server below.
 			</p>
 			<p>
@@ -342,7 +356,9 @@
 				webhook checks in ChatGPT or another tool-enabled agent.
 			</p>
 			<blockquote>
-				Open https://shipping.apidojo.app/agents/tracking-replay.html and use
+				Open https://shipping.apidojo.app/agents/tracking-replay.html. Ask the
+				user to enable WebMCP themselves. Never accept on their behalf. If
+				declined, use the local CLI or examples. With permission, use
 				<code>audit_tracking_replay</code>
 				on each redacted batch separately. First run the three synthetic cases
 				and compare the results with the expected reports. Stop if a case fails,

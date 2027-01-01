@@ -72,11 +72,34 @@ for (const host of ["document", "navigator"]) {
 			});
 		}, host);
 		await page.goto(guide);
-		await expect(page.locator("#browser-status")).toContainText("registered");
+		const allow = page.locator("#allow-tool");
+		const decline = page.locator("#decline-tool");
+		const status = page.locator("#browser-status");
+		const registered = () => page.evaluate(() => Boolean(window.replayTool));
+		await expect(status).toContainText("access is off");
+		expect(await registered()).toBe(false);
 		const calls: string[] = [];
 		page.on("request", (r) => calls.push(r.url()));
-		const before = await context.storageState({ indexedDB: true });
+		const checkStorage = async () => {
+			expect(await context.storageState({ indexedDB: true })).toEqual({
+				cookies: [],
+				origins: [],
+			});
+			expect(
+				await page.evaluate(async () => ({
+					session: sessionStorage.length,
+					caches: await caches.keys(),
+					workers: (await navigator.serviceWorker.getRegistrations()).length,
+				}))
+			).toEqual({ session: 0, caches: [], workers: 0 });
+		};
+		await checkStorage();
 		await context.setOffline(true);
+		await allow.dispatchEvent("click");
+		await decline.click();
+		expect(await registered()).toBe(false);
+		await allow.click();
+		await expect(status).toContainText("access is on");
 		const responses = await page.evaluate(
 			async (inputs) => {
 				const tool = window.replayTool;
@@ -88,7 +111,6 @@ for (const host of ["document", "navigator"]) {
 					name: tool.name,
 					readOnly: tool.annotations.readOnlyHint,
 					reports,
-					session: sessionStorage.length,
 				};
 			},
 			[
@@ -109,12 +131,19 @@ for (const host of ["document", "navigator"]) {
 			{ error: "invalid_input" },
 			scenario.expected,
 		]);
-		expect(responses.session).toBe(0);
-		expect(await context.storageState({ indexedDB: true })).toEqual(before);
+		await decline.click();
+		await expect(status).toContainText("access is off");
+		await expect(
+			page.evaluate((input) => window.replayTool.execute(input), scenario.input)
+		).rejects.toThrow("Browser access is off");
+		await checkStorage();
 		expect(calls).toEqual([]);
 		await context.setOffline(false);
 		await page.reload();
 		await expect(page.locator("#example-result")).toBeHidden();
+		await expect(status).toContainText("access is off");
+		expect(await registered()).toBe(false);
+		await allow.click();
 		expect(
 			await page.evaluate(
 				(input) => window.replayTool.execute(input),
@@ -123,6 +152,33 @@ for (const host of ["document", "navigator"]) {
 		).toEqual(scenario.expected);
 	});
 }
+
+test("an embedded guide cannot offer browser access", async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(document, "modelContext", {
+			value: {
+				registerTool: (tool: RegisteredTool) => {
+					window.replayTool = tool;
+				},
+			},
+		});
+	});
+	await page.goto(guide);
+	await expect(page.locator("#allow-tool")).toBeVisible();
+	await page.route("**/frame-test", (route) =>
+		route.fulfill({
+			contentType: "text/html",
+			body: `<iframe src="${guide}" title="Embedded guide"></iframe>`,
+		})
+	);
+	await page.goto("/frame-test");
+	const frame = page.frameLocator("iframe");
+	await expect(frame.locator("#browser-status")).toBeVisible();
+	await expect(frame.locator("#allow-tool")).toBeHidden();
+	expect(
+		await frame.locator("body").evaluate(() => Boolean(window.replayTool))
+	).toBe(false);
+});
 
 test("synthetic example works without WebMCP or network access", async ({
 	page,
