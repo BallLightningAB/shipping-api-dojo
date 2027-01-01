@@ -105,3 +105,13 @@ The [separate release](hosting-alternatives.md#public-deploybase-release--1-janu
 Search Console reported 70 sitemap URLs and a successful live smartphone fetch of the original guide with indexing allowed. URL inspection still reported an unknown URL. The indexing request returned a submission error. Keep the mirror out of the index and check the original guide again after a crawl. No evidence yet of organic discovery or repeat demand.
 
 The follow-up for #50 extends the mirror's permission choice to the original guide. Confirm hosted response headers and regenerated skill digest before release. Verify again against the production hostname after merge. The browser change has no effect on the published MCP executable.
+
+### PR #56 production verification · 1 January 2027
+
+- [x] Squash merged #56 at 15:42 UTC as [dfe2cc7](https://github.com/BallLightningAB/shipping-api-dojo/commit/dfe2cc75dfa51d498f6a3d714197d1efb6dc19e5). Vercel `dpl_B83RL1bPmqTio45mQhF8fKzjpn8d` Ready in Frankfurt. Production passed all 70 canonical routes, 16 file comparisons, security headers, skill digest, rights contact and signed-out checks at 15:42 and 15:45 UTC. No Deploybase upload. The independent archive passed all 27 public checks again at 15:45 UTC.
+- [x] The live guide at 375 and 1280 pixels loaded only its HTML and script. With simulated WebMCP, access stayed off by default, after a scripted click and after refusal. Four offline examples returned the expected decisions. Fresh contexts showed no cookies, browser storage, cache entries or service workers. No human acceptance was simulated or recorded.
+- [x] Both main CodeQL runs and Gitleaks passed. Both analyses returned zero results. No open Dependabot, code or secret alerts.
+- [ ] Google returned no manual actions or security issues. The guide remains unknown to the index. One later indexing retry also failed at submission. Rely on discovery from the sitemap and homepage while awaiting a crawl.
+- [ ] Neither Vercel integration metadata nor the production build log confirmed the active database branch. No credentials extracted. Confirm processor and backup terms, controller review, rights mailbox coverage and voluntary feedback. Keep the authenticated export check deferred.
+
+For the original guide, use the [release check](../../tools/tracking-replay/README.md#check-the-live-guide-after-release) on the matching revision. The check makes no account requests. Its offline tests inject failures without contacting the hosting provider. Check the independent mirror against its own archived revision.

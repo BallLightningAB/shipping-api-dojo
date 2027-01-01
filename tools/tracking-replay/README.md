@@ -71,6 +71,12 @@ For contributor checks use the repository's frozen dependencies, `pnpm exec tsc 
 
 Released under the repository's AGPL-3.0 license. Include corresponding source and license when redistributing. See the repository LICENSE for terms.
 
+## Check the live guide after release
+
+From a clean checkout of the exact revision on production, run `node tools/tracking-replay/verify-canonical.ts` from the repository root with Node 24.12 or later. No account or environment file is required. The command builds the expected files locally and makes 13 anonymous GET requests to the fixed origin `https://shipping.apidojo.app`. It never follows redirects or links from a response. The host can log request metadata. Run once after the deployment is ready and again after edge caches have settled.
+
+A mismatch fails the command. Check the revision and deployment alias first, then inspect the reported file, headers or digest. Do not copy production files into the expected build. The check covers file identity, browser permission controls, guide headers, indexing directives and agent metadata. Use the Chromium tests for behavior and Search Console for actual indexing. The Deploybase mirror has a separate revision and verifier.
+
 ## Build the independent static site
 
 Copy this directory alone from a clean checkout, including the license. From that directory run `node build-site.ts` with Node 24.12.0. No install, application build, environment variables, credentials or database are needed. From the repository root the equivalent is `pnpm build:agent-site`. Run `node --test *.test.ts` for the offline distribution checks.
