@@ -75,7 +75,9 @@ Released under the repository's AGPL-3.0 license. Include corresponding source a
 
 [`server.json`](server.json) identifies the local server as `io.github.BallLightningAB/shipment-tracking-webhook-replay`. Its [setup instructions](https://shipping.apidojo.app/agents/tracking-replay.html#mcp) link to the verified standalone release. A registry entry is for discovery. Use the existing local client configuration to run the server. Keep shipment data out of registry requests.
 
-The manual workflow is scoped to the approved 1.1.0 listing. Only the repository owner can dispatch it on main. Preserve the exact case of the GitHub owner in the registry name. The job checks the exact file and publisher hashes, uses a short-lived GitHub identity and runs online validation before publication. Disable the workflow after verifying the published version. Future changes require a separate release review.
+Run `node tools/tracking-replay/verify-registry.ts` from the repository root to verify the [public record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BallLightningAB%2Fshipment-tracking-webhook-replay/versions/1.1.0). The command sends four anonymous requests to the registry. It checks the exact metadata and active latest version, then reports where the entry appeared among the first 100 results for each of three fixed searches. A missing result exits nonzero. Search order may change. These checks do not measure installations or usage.
+
+The manual workflow is scoped to the approved 1.1.0 listing. Only the repository owner can dispatch it on main. Preserve the exact case of the GitHub owner in the registry name. The job checks the exact file and publisher hashes, uses a short-lived GitHub identity and runs online validation before publication. The workflow was disabled after verification. Future changes require a separate release review.
 
 ## Check the live guide after release
 

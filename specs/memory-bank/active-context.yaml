@@ -1,8 +1,10 @@
 meta:
-  release: "1.4.1.40"
+  release: "1.4.1.41"
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
-  last_verified_production: 180f5e1970b4403cdb5a4b08a123ad8be9647d31
+  last_verified_production: cdd3a586cb017c6f72df0880e43a99a69d6c17ba
+  registry_release: "io.github.BallLightningAB/shipment-tracking-webhook-replay@1.1.0"
+  registry_verifier: tools/tracking-replay/verify-registry.ts
   registry_metadata: tools/tracking-replay/server.json
   canonical_browser_permission: default-off-verified
   canonical_release_check: tools/tracking-replay/verify-canonical.ts
