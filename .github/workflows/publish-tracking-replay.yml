@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '5caeb5e1e9622ff039edce61aaa633711c47a3e4126a31a47d9694a92711804e  tools/tracking-replay/server.json' | sha256sum --check
+          echo 'f1b48a8f50749b2df3ffdeb68ba0775181bf53b2e15e5999e81cc5e3028369be  tools/tracking-replay/server.json' | sha256sum --check
           cd "$RUNNER_TEMP"
           curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o publisher.tar.gz \
             https://github.com/modelcontextprotocol/registry/releases/download/v1.8.68/mcp-publisher_linux_amd64.tar.gz

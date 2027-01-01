@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.balllightningab/shipment-tracking-webhook-replay",
+  "name": "io.github.BallLightningAB/shipment-tracking-webhook-replay",
   "title": "Shipping API Dojo · Shipment Tracking Webhook Auditor",
   "description": "Audit duplicate, late or conflicting shipment tracking webhooks locally using redacted events.",
   "version": "1.1.0",

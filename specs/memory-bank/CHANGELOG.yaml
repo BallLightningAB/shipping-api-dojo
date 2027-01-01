@@ -1,8 +1,21 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.39"
+    version: "1.4.1.40"
     commit: pending
     status: prepared
+    title: "fix(agents): match the registry namespace to the GitHub owner"
+    details: |-
+      Verified PR #58 squash 180f5e1970b4403cdb5a4b08a123ad8be9647d31 on main.
+      Vercel dpl_HHsE5GCR4rt1LQkVZqbGJuGQX6aV and the independent archive passed.
+      GitHub OIDC succeeded. Online validation required the exact BallLightningAB owner case.
+      No listing was created. Correct the owner prefix and the metadata checksum before retry.
+    refs:
+      - "#50"
+      - "#58"
+  - date: "2027-01-01"
+    version: "1.4.1.39"
+    commit: 79a6f866d3c4a195d5d985cb8603274277924168
+    status: committed
     title: "chore(agents): publish the tracking webhook auditor metadata via GitHub OIDC"
     details: |-
       Verified PR #57 squash 493814b809acf26fd5225f9e21570f01d4ef9df3 on main.

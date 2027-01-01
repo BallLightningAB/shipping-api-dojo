@@ -1,8 +1,8 @@
 meta:
-  release: "1.4.1.39"
+  release: "1.4.1.40"
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
-  last_verified_production: 493814b809acf26fd5225f9e21570f01d4ef9df3
+  last_verified_production: 180f5e1970b4403cdb5a4b08a123ad8be9647d31
   registry_metadata: tools/tracking-replay/server.json
   canonical_browser_permission: default-off-verified
   canonical_release_check: tools/tracking-replay/verify-canonical.ts
