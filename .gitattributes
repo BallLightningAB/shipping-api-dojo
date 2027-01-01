@@ -3,3 +3,5 @@ public/sitemap.xml text eol=lf
 # Skill discovery digests are computed over the exact served bytes.
 tools/tracking-replay/site/** text eol=lf
 skills/tracking-replay/SKILL.md text eol=lf
+# The manual release workflow verifies the exact registry metadata bytes.
+tools/tracking-replay/server.json text eol=lf
