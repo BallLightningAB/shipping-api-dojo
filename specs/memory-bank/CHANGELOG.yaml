@@ -1,8 +1,22 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.40"
+    version: "1.4.1.41"
     commit: pending
     status: prepared
+    title: "test(agents): verify registry identity and unbranded discovery"
+    details: |-
+      Verified PR #59 squash cdd3a586cb017c6f72df0880e43a99a69d6c17ba on main.
+      Published Shipment Tracking Webhook Auditor 1.1.0 through GitHub OIDC and disabled the publisher.
+      Verified Vercel dpl_AHMPK3jxDdsD8mtgPSjnxzzHghge twice and checked the separate mirror.
+      Check the live registry entry against approved metadata and test three task searches.
+      Keep discovery tests separate from independent usage and recurring demand.
+    refs:
+      - "#50"
+      - "#59"
+  - date: "2027-01-01"
+    version: "1.4.1.40"
+    commit: 083a5366cef3f9221d1c45fa0d6dde405d8b3fe5
+    status: committed
     title: "fix(agents): match the registry namespace to the GitHub owner"
     details: |-
       Verified PR #58 squash 180f5e1970b4403cdb5a4b08a123ad8be9647d31 on main.
