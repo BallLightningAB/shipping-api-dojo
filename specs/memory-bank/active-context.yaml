@@ -1,12 +1,15 @@
 meta:
-  release: "1.4.1.35"
+  release: "1.4.1.36"
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
   last_verified_production: dcfd57c05ab7779ca00d4d9b640380403a8e8f7b
-  deploybase_status: private-preview-verified-independent-mirror-prepared-locally
+  deploybase_status: free-public-mirror-verified-private-preview-retained
+  deploybase_source: b2b05884021b93cdf111a6d59293dffe1bd17c20
+  deploybase_deployment: 699bf5f4-fc88-46ee-9af7-0cc8a3c46a31
   privacy_inventory: scripts/privacy-inventory.sql
   privacy_review: aggregate-test-branch-review-complete-production-binding-unverified
-  public_mirror: pending-controller-review-feedback-and-live-edge-verification
+  public_mirror: "https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.html"
+  privacy_follow_up: mailbox-coverage-feedback-and-controller-review-open
   hosting_review: specs/current-changes/hosting-alternatives.md
   privacy_operations: specs/current-changes/privacy-operations.md
   project_status: parked-artifact

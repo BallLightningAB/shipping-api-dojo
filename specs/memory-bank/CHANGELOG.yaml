@@ -1,8 +1,21 @@
 entries:
   - date: "2027-01-01"
-    version: "1.4.1.35"
+    version: "1.4.1.36"
     commit: pending
     status: prepared
+    title: "docs(privacy): record the verified Deploybase release and recovery steps"
+    details: |-
+      Published the free static agent mirror from b2b0588 with analytics off.
+      Verified 17 uploaded files and two complete passes of 27 public HTTP checks.
+      Verified the MCP download, repeated synthetic calls and unchanged canonical service.
+      Document the exact upload boundary, recovery steps and outstanding operator checks.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-01"
+    version: "1.4.1.35"
+    commit: b2b05884021b93cdf111a6d59293dffe1bd17c20
+    status: committed
     title: "feat(privacy): prepare an isolated Deploybase mirror and retention review"
     details: |-
       Build the static agent mirror separately with local disclosures and explicit browser permission.

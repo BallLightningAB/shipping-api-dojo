@@ -103,6 +103,10 @@ node --test *.test.ts
 The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file with Get-FileHash on Windows or shasum -a 256 on macOS and Linux. Remove the MCP client entry and downloaded file to uninstall. No service is registered.
 
 
+## Live free agent tool
+
+[Open the guide](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.html) or read the [machine-readable manifest](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.json). The provider hostname includes `staging` even for production. The separate team preview requires login.
+
 ## Prepare the independent Deploybase mirror
 
 The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.
@@ -118,3 +122,10 @@ node build-site.ts --mirror "$origin" "$revision"
 The tests build into separate fixture directories. Package only the 17 files in `dist/mirror`, including the hidden skill index and both routing files. Never promote the private preview. The mirror has different rights information and no team login. Agents should stay on its own origin for instructions, examples and schemas. GitHub hosts the source and release downloads.
 
 After an authorized release to that address, run `node verify-mirror.ts "$origin" "$revision"` from the exact source, then repeat after the provider's cache purge. The verifier checks 15 served files, two aliases and ten missing routes. A redirect, login cookie, changed content, unexpected MIME type, missing security header or wrong status fails the check. Follow the [release and recovery checks](../../specs/current-changes/hosting-alternatives.md#independent-mirror-candidate) before linking the mirror anywhere.
+
+
+### Upload boundary for authorized production releases
+
+Prefer the [CLI ZIP upload](https://docs.deploybase.eu/guides/deploy-prebuilt/). Package the **contents** of `tools/tracking-replay/dist/mirror` at the archive root. Confirm `index.html`, `_headers`, `_redirects` and `.well-known/agent-skills/index.json` are present. Compare every path and byte against a clean build. Check the exact ZIP hash before upload. Select only the verified project on Free with analytics off. The CLI publishes ZIP uploads to production by default.
+
+If the dashboard opens a folder picker, select only that final **mirror** directory. Never select the repository, `dist`, a source export, the private preview or a directory containing other builds. Cancel if the selection is empty or unexpected. The first public release contained 17 files and 60.3 KB. After a failed selection, check production history before retrying. Keep the known good archive for recovery. See the [release record](../../specs/current-changes/hosting-alternatives.md#public-deploybase-release--1-january-2027).
