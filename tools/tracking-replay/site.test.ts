@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { shared } from "./build-site.ts";
 
 const unexpectedOutput = /Unexpected static output/;
+const previewAside = /<aside aria-label="Preview privacy"[\s\S]*?<\/aside>/g;
 const attributes = /(?:src|href)="([^"]+)"/g;
 const origin = "https://staging.invalid";
 const base = "agents/tracking-replay";
@@ -48,6 +49,10 @@ test("builds a reproducible staging site without the course, secrets or package 
 		"schema.ts",
 		"audit.ts",
 		"browser.ts",
+		"preview.ts",
+		"mirror.ts",
+		"mirror-notice.html",
+		"preview-notice.html",
 	]) {
 		cpSync(join(import.meta.dirname, name), join(cwd, name), {
 			recursive: true,
@@ -91,9 +96,76 @@ test("builds a reproducible staging site without the course, secrets or package 
 		`/${read("_headers")}`
 	);
 	assert.ok(read("_headers").startsWith("*\n"));
+	const missing = readFileSync(join(alternate, "404.html"), "utf8");
+	assert.equal(
+		missing,
+		readFileSync(join(cwd, "site/404.html"), "utf8").replaceAll("\r\n", "\n")
+	);
+	assert.ok(missing.includes('content="noindex, nofollow"'));
+	assert.ok(!missing.includes("<script"));
+	const notice = readFileSync(join(cwd, "preview-notice.html"), "utf8")
+		.replaceAll("\r\n", "\n")
+		.trim();
+	assert.ok(notice.includes("three days") && notice.includes("seven days"));
+	assert.ok(notice.includes("ten-minute cookie"));
+	const links = Array.from(notice.matchAll(attributes), (match) => match[1]);
+	assert.deepEqual(links, [
+		"https://github.com/BallLightningAB/shipping-api-dojo/tree/codex/issue-50-deploybase-acceptance/tools/tracking-replay",
+		"mailto:info@balllightning.cloud",
+		"https://deploybase.eu/subprocessors",
+	]);
 	for (const name of [...expected, "index.html"]) {
-		assert.equal(readFileSync(join(alternate, name), "utf8"), read(name), name);
+		const preview = readFileSync(join(alternate, name), "utf8");
+		if (name === "index.html" || name === `${base}.html`) {
+			assert.deepEqual(preview.match(previewAside), [notice]);
+			assert.ok(!read(name).includes("Deploybase"));
+		} else if (name === `${base}.json`) {
+			const { preview: details, ...rest } = JSON.parse(preview);
+			assert.ok(details.access.includes("Never accept on their behalf"));
+			assert.deepEqual(rest, JSON.parse(read(name)));
+		} else if (name === `${base}/browser.js`) {
+			assert.ok(preview.includes("startPreview(tool,"));
+			assert.ok(!read(name).includes("startPreview"));
+		} else {
+			assert.equal(preview, read(name), name);
+		}
 	}
+	const previewGuide = readFileSync(join(alternate, `${base}.html`), "utf8");
+	assert.ok(
+		previewGuide.includes('id="allow-tool" hidden') &&
+			previewGuide.includes('id="decline-tool" hidden')
+	);
+	const mirrorArgs = [
+		"--mirror",
+		"https://shipping-replay-staging.on.deploybase.dev",
+		"a".repeat(40),
+	];
+	const guideFile = join(cwd, "site", `${base}.html`);
+	const originalGuide = readFileSync(guideFile, "utf8");
+	writeFileSync(
+		guideFile,
+		originalGuide.replace(
+			"Open https://shipping.apidojo.app/agents/tracking-replay.html",
+			"Visit the guide"
+		)
+	);
+	assert.ok(
+		build(...mirrorArgs).stderr.includes("Missing agent permission instruction")
+	);
+	writeFileSync(guideFile, originalGuide);
+	const privacyFile = join(cwd, "mirror-notice.html");
+	const originalPrivacy = readFileSync(privacyFile, "utf8");
+	writeFileSync(
+		privacyFile,
+		originalPrivacy.replaceAll("info@balllightning.cloud", "")
+	);
+	assert.ok(
+		build(...mirrorArgs).stderr.includes("Missing required hosting disclosure")
+	);
+	writeFileSync(privacyFile, originalPrivacy);
+	assert.equal(build(...mirrorArgs).status, 0);
+	writeFileSync(join(cwd, "dist/mirror/404.html"), "stale");
+	assert.match(build(...mirrorArgs).stderr, unexpectedOutput);
 	assert.notEqual(build("--unknown").status, 0);
 	writeFileSync(join(alternate, ".env"), "test only");
 	assert.match(build("--deploybase").stderr, unexpectedOutput);

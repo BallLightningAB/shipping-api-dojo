@@ -77,6 +77,12 @@ Copy this directory alone from a clean checkout, including the license. From tha
 
 For a deploybase trial run `node build-site.ts --deploybase` and use **only** `dist/deploybase`. This changes the staging header pattern to `/*` as required by [deploybase](https://docs.deploybase.eu/concepts/deployments/#custom-response-headers). A dashboard upload publishes directly. For a test use a [CLI preview](https://docs.deploybase.eu/guides/deploy-prebuilt/) after the organization has accepted the terms. Neither build uploads files.
 
+Use this build on a **private branch preview only**. The Deploybase sign-in redirect sets a ten-minute access-state cookie. The custom `404.html` keeps the security headers on missing preview routes. The [deployment guide](https://docs.deploybase.eu/concepts/deployments/) warns of a soft 404 while the [changelog](https://app.deploybase.eu/changelog) reports a fix. Verify the real HTTP status and header policy separately before considering a public site.
+
+The Deploybase build also adds hosting limits to both HTML pages and the manifest. Browser-agent access starts off and can be withdrawn. Bundled cases and offline use remain available. Run `node preview-smoke.ts` with the repository Playwright installation to test the invitation, a deep link, refusal, cancellation during registration, withdrawal and reload at two widths.
+
+After verifying an actual preview origin, run `node preview-invite.ts https://YOUR-SLUG.previews.deploybase.eu` with the real hostname. Give testers the resulting `dist/preview-invitation.html` separately. It stays outside the upload and refuses to overwrite an existing invitation. Do not distribute raw preview URLs as a substitute. Opening one already contacts the host. Include a working link to the corresponding preview source before sharing.
+
 For a Statichost trial serve **only** `dist/site` at a separate test origin. Include the hidden `.well-known` directory. The supplied statichost.yml assumes the extracted source directory as its root. Keep the corresponding source archive with each build. The separate `dist/index.html` is a local demo.
 
 - Configure the host to apply `_headers` to every response, including directory indexes. Verify noindex on the guide, MIME types for JavaScript, JSON and Markdown, no fallback on missing files, and no tracking injection. Keep the trial private if these checks fail. Noindex does not restrict access.
@@ -95,3 +101,31 @@ node --test *.test.ts
 ```
 
 The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file with Get-FileHash on Windows or shasum -a 256 on macOS and Linux. Remove the MCP client entry and downloaded file to uninstall. No service is registered.
+
+
+## Live free agent tool
+
+[Open the guide](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.html) or read the [machine-readable manifest](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.json). The provider hostname includes `staging` even for production. The separate team preview requires login.
+
+## Prepare the independent Deploybase mirror
+
+The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.
+
+```sh
+origin=https://shipping-replay-staging.on.deploybase.dev
+revision=$(git rev-parse HEAD)
+node --test mirror.test.ts site.test.ts
+node preview-smoke.ts
+node build-site.ts --mirror "$origin" "$revision"
+```
+
+The tests build into separate fixture directories. Package only the 17 files in `dist/mirror`, including the hidden skill index and both routing files. Never promote the private preview. The mirror has different rights information and no team login. Agents should stay on its own origin for instructions, examples and schemas. GitHub hosts the source and release downloads.
+
+After an authorized release to that address, run `node verify-mirror.ts "$origin" "$revision"` from the exact source, then repeat after the provider's cache purge. The verifier checks 15 served files, two aliases and ten missing routes. A redirect, login cookie, changed content, unexpected MIME type, missing security header or wrong status fails the check. Follow the [release and recovery checks](../../specs/current-changes/hosting-alternatives.md#independent-mirror-candidate) before linking the mirror anywhere.
+
+
+### Upload boundary for authorized production releases
+
+Prefer the [CLI ZIP upload](https://docs.deploybase.eu/guides/deploy-prebuilt/). Package the **contents** of `tools/tracking-replay/dist/mirror` at the archive root. Confirm `index.html`, `_headers`, `_redirects` and `.well-known/agent-skills/index.json` are present. Compare every path and byte against a clean build. Check the exact ZIP hash before upload. Select only the verified project on Free with analytics off. The CLI publishes ZIP uploads to production by default.
+
+If the dashboard opens a folder picker, select only that final **mirror** directory. Never select the repository, `dist`, a source export, the private preview or a directory containing other builds. Cancel if the selection is empty or unexpected. The first public release contained 17 files and 60.3 KB. After a failed selection, check production history before retrying. Keep the known good archive for recovery. See the [release record](../../specs/current-changes/hosting-alternatives.md#public-deploybase-release--1-january-2027).

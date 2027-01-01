@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
@@ -258,5 +259,51 @@ it("rehearses manual erasure, financial hold, repeat request and rollback with t
 		expect(await snapshot()).toEqual(expected);
 	}
 	await pg.exec("ROLLBACK TO SAVEPOINT rehearsal");
+	expect(await snapshot()).toEqual(baseline);
+});
+
+it("returns only aggregate retention counts and leaves every fixture unchanged", async () => {
+	await seedDrill();
+	await pg.exec(`
+		UPDATE session SET expires_at = now() + interval '1 day' WHERE id = 'control';
+		UPDATE progress_merge_events SET created_at = now() - interval '31 days' WHERE user_id = 'target';
+		UPDATE subscriptions SET raw_payload = '{"test":"private"}' WHERE user_id = 'target';
+	`);
+	const baseline = await snapshot();
+	const sql = await readFile("scripts/privacy-inventory.sql", "utf8");
+	const result = await pg.query<{
+		category: string;
+		total: number;
+		review: number | null;
+	}>(sql);
+	expect(result.fields.map((field) => field.name)).toEqual([
+		"category",
+		"total",
+		"review",
+	]);
+	expect(result.rows.map((row) => row.category)).toEqual(Object.keys(baseline));
+	for (const row of result.rows) {
+		expect(Number(row.total)).toBe(baseline[row.category].length);
+	}
+	const counts = Object.fromEntries(
+		result.rows.map((row) => [
+			row.category,
+			row.review === null ? null : Number(row.review),
+		])
+	);
+	expect(counts).toEqual({
+		user: null,
+		user_progress: null,
+		user_entitlements: null,
+		practice_seeds: null,
+		certificates: null,
+		account: 0,
+		session: 1,
+		verification: 4,
+		progress_merge_events: 1,
+		subscriptions: 1,
+		email_events: 2,
+		billing_events: 3,
+	});
 	expect(await snapshot()).toEqual(baseline);
 });

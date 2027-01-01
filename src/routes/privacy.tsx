@@ -142,19 +142,20 @@ function PrivacyPolicyPage() {
 			</section>
 
 			<section className="mb-12">
-				<h2 className="mb-4 text-2xl">Key service providers</h2>
+				<h2 className="mb-4 text-2xl">Services and software</h2>
 				<div className="prose prose-cream max-w-none">
 					<ul>
 						<li>
-							<strong>Better Auth</strong> powers account and session flows
-							inside the product.
+							<strong>Better Auth</strong> is the software we use inside the app
+							to manage accounts and sessions.
 						</li>
 						<li>
 							<strong>Vercel</strong> delivers pages and runs the app. Requests
 							can include your IP address, URL, time and browser information.
 							Server errors may generate diagnostic reports through{" "}
-							<strong>Sentry</strong>. Browser diagnostics are disabled by
-							default.
+							<strong>Sentry</strong>. Browser diagnostics are off unless we
+							explicitly enable them in a site build with a reporting
+							destination.
 						</li>
 						<li>
 							<strong>Neon (Frankfurt)</strong> stores account, progress,
@@ -221,8 +222,9 @@ function PrivacyPolicyPage() {
 						For access, export, correction, deletion, or retention questions,
 						contact {SUPPORT_CONTACT_LABEL} at{" "}
 						<a href={privacyMailto}>{SUPPORT_EMAIL}</a>. Deletion requests are
-						currently handled manually because account data can span auth,
-						progress, subscriptions, billing events, and email-event records.
+						reviewed manually. We check login and recovery records, practice
+						data, progress and merge history, certificates, access rights,
+						subscriptions, billing records and email events.
 					</p>
 					<p>
 						You may also request restriction or portability where applicable,

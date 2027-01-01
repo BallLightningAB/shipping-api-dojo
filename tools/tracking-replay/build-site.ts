@@ -3,6 +3,8 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { browserScript } from "./bundle.ts";
 
+import { mirrorOptions, prepareMirror } from "./mirror.ts";
+
 const descriptionPattern = /^description: (.+)$/m;
 const base = import.meta.dirname;
 export const output = join(base, "dist/site");
@@ -42,13 +44,87 @@ function deploybaseHeaders(source: string) {
 	return ["/*", ...rules, ""].join("\n");
 }
 
-export async function buildSite(
-	profile: "statichost" | "deploybase" = "statichost"
+const guide = "agents/tracking-replay.html";
+const choice = `<p>WebMCP lets a browser agent run this auditor. Enable it only if you understand the hosting limits and agree to use redacted data. You can turn access off here. Reloading resets it. Neither action erases existing request logs. You can still <a href="#examples">try examples</a> or <a href="#cli">run offline</a>.</p>
+<button type="button" id="allow-tool" hidden>I understand and agree · Enable WebMCP</button>
+<button type="button" id="decline-tool" hidden>No thanks</button>`;
+
+async function addHostingNotice(
+	files: Map<string, string>,
+	mirror?: ReturnType<typeof mirrorOptions>
 ) {
-	const destination =
-		profile === "deploybase" ? join(base, "dist/deploybase") : output;
+	const guideLabel = mirror ? "Deploybase" : "Deploybase preview";
+	const notice = mirror
+		? await prepareMirror(files, mirror)
+		: await addPreviewDetails(files);
+	const home = files.get("index.html") ?? "";
+	const page = files.get(guide) ?? "";
+	const status = '<p id="browser-status">';
+	if (
+		!(
+			home.includes('<nav aria-label="Get started">') &&
+			page.includes(status) &&
+			page.includes("</h1>") &&
+			notice.includes("Deploybase")
+		)
+	) {
+		throw new Error("Missing hosting privacy notice or insertion point");
+	}
+	files.set(
+		"index.html",
+		home.replace(
+			'<nav aria-label="Get started">',
+			`${notice}\n<nav aria-label="Get started">`
+		)
+	);
+	files.set(
+		guide,
+		page
+			.replace(
+				"</h1>",
+				`</h1><p>${guideLabel} · <a href="#browser">Hosting limits and browser access</a></p>`
+			)
+			.replace(
+				status,
+				`${notice}\n${choice}\n<p id="browser-status" role="status">`
+			)
+	);
+}
+
+async function addPreviewDetails(files: Map<string, string>) {
+	const notice = (await readFile(join(base, "preview-notice.html"), "utf8"))
+		.replaceAll("\r\n", "\n")
+		.trim();
+	const manifest = "agents/tracking-replay.json";
+	const metadata = JSON.parse(files.get(manifest) ?? "{}");
+	metadata.preview = {
+		host: "Deploybase",
+		access:
+			"Private team preview. Sign-in sets access cookies. Ask the user before enabling WebMCP. Never accept on their behalf. Use the local CLI if declined.",
+		privacy:
+			"Page requests expose IP, user agent, URL and referrer. CDN logs last three days in Germany, server logs seven days. EEA delivery by default. Global DNS and public file copies. Never send input in a URL.",
+	};
+	files.set(manifest, `${JSON.stringify(metadata, null, 2)}\n`);
+	return notice;
+}
+
+export async function buildSite(
+	profile:
+		| "statichost"
+		| "deploybase"
+		| ReturnType<typeof mirrorOptions> = "statichost",
+	outputRoot = join(base, "dist")
+) {
+	const hosted = profile !== "statichost";
+	const folder = typeof profile === "object" ? "mirror" : profile;
+	const destination = join(outputRoot, hosted ? folder : "site");
 	const files = new Map<string, string>();
-	for (const name of [...documents, ...staging]) {
+	const pages = [...documents, ...staging];
+	if (hosted) {
+		// Provider-generated errors omit our CSP and frame policy on previews.
+		pages.push("404.html");
+	}
+	for (const name of pages) {
 		files.set(
 			name,
 			(await readFile(join(base, "site", name), "utf8")).replaceAll(
@@ -57,7 +133,11 @@ export async function buildSite(
 			)
 		);
 	}
-	if (profile === "deploybase") {
+	if (hosted) {
+		await addHostingNotice(
+			files,
+			typeof profile === "object" ? profile : undefined
+		);
 		files.set("_headers", deploybaseHeaders(files.get("_headers") ?? ""));
 	}
 	const artifact = files.get(skill);
@@ -78,7 +158,13 @@ export async function buildSite(
 		],
 	};
 	files.set(index, `${JSON.stringify(discovery, null, 2)}\n`);
-	files.set(browser, await browserScript("browser"));
+	const script = await browserScript("browser", hosted);
+	files.set(
+		browser,
+		typeof profile === "object"
+			? script.replaceAll("on the preview page", "on this page")
+			: script
+	);
 	await mkdir(destination, { recursive: true });
 	// Reject stale files instead of publishing them or deleting an operator's data.
 	for (const item of await readdir(destination, {
@@ -100,8 +186,16 @@ export async function buildSite(
 }
 if (import.meta.main) {
 	const args = process.argv.slice(2);
-	if (args.length > 1 || (args.length === 1 && args[0] !== "--deploybase")) {
-		throw new Error("Usage: node build-site.ts [--deploybase]");
+	if (args.length === 3 && args[0] === "--mirror") {
+		await buildSite(mirrorOptions(args[1], args[2]));
+	} else if (
+		!args.length ||
+		(args.length === 1 && args[0] === "--deploybase")
+	) {
+		await buildSite(args.length ? "deploybase" : "statichost");
+	} else {
+		throw new Error(
+			"Usage: node build-site.ts [--deploybase | --mirror ORIGIN COMMIT]"
+		);
 	}
-	await buildSite(args.length ? "deploybase" : "statichost");
 }

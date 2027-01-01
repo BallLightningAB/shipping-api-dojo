@@ -1,8 +1,87 @@
 entries:
-  - date: "2026-12-31"
-    version: "1.4.1.30"
+  - date: "2027-01-01"
+    version: "1.4.1.36"
     commit: pending
     status: prepared
+    title: "docs(privacy): record the verified Deploybase release and recovery steps"
+    details: |-
+      Published the free static agent mirror from b2b0588 with analytics off.
+      Verified 17 uploaded files and two complete passes of 27 public HTTP checks.
+      Verified the MCP download, repeated synthetic calls and unchanged canonical service.
+      Document the exact upload boundary, recovery steps and outstanding operator checks.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-01"
+    version: "1.4.1.35"
+    commit: b2b05884021b93cdf111a6d59293dffe1bd17c20
+    status: committed
+    title: "feat(privacy): prepare an isolated Deploybase mirror and retention review"
+    details: |-
+      Build the static agent mirror separately with local disclosures and explicit browser permission.
+      Verify the assigned hostname, source links, skill digest, error handling and headers.
+      Add a read-only retention inventory and rehearse it against all twelve tables.
+      Distinguish the historical test branch from the unconfirmed production binding.
+      Record 168 app, 57 standalone and 30 browser passes and the pending release decisions.
+      Keep the private preview and public domain unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.34"
+    commit: 320e5d0e7bee4302280aebf053247c41d56fe3c6
+    status: committed
+    title: "fix(agents): protect Deploybase preview errors and disclose sign-in cookies"
+    details: |-
+      Stage only the opt-in auditor on the private Free preview with statistics disabled.
+      Add a custom preview error page to apply CSP and framing protection to 404s.
+      Explain the hosting gate and ten-minute sign-in state cookie before navigation.
+      Verify 15 served files, nine negative routes, synthetic agent access and rollback.
+      Keep Vercel production, canonical URLs and the default static build unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.33"
+    commit: 1b90ffdd23669ecfe37f6b78658f356faae56c59
+    status: committed
+    title: "test(agents): compare all preview notice destinations exactly"
+    details: |-
+      Verify the complete ordered set of notice links including the source,
+      rights contact and subprocessor list. Reject added or modified destinations.
+      Keep the production and preview artifacts unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.32"
+    commit: edad02357bfaebd1482957c854bc03fb37f33e52
+    status: committed
+    title: "test(agents): verify the full preview privacy notice"
+    details: |-
+      Check the full formatted notice exactly once on each preview page.
+      Verify the provider disclosure link as a complete URL and preserve retention checks.
+      Address the PR #55 CodeQL report without changing the shipped files.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.31"
+    commit: 19a5d7ed9b0d85c531a88feab6fca48a019bcf2d
+    status: committed
+    title: "feat(agents): require informed opt-in for Deploybase preview access"
+    details: |-
+      Record PR #54 squash dcfd57c05ab7779ca00d4d9b640380403a8e8f7b, production verification and closure of alerts 98 and 99.
+      Add a separate offline invitation, hosting disclosures and a reversible per-page WebMCP choice for Deploybase previews.
+      Preserve local examples and CLI use, the default build and the production host.
+      Free account setup and remote preview validation are still pending.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.30"
+    commit: 5ab29f8c639394ea0b242d05b14b3b90e5b43a10
+    status: committed
     title: "fix(deps): patch glob and js-yaml used by the build toolchain"
     details: |-
       Update the two existing scoped glob overrides to 15.0.14 and pin js-yaml
