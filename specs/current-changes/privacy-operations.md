@@ -1,6 +1,6 @@
 # Privacy operations for Shipping API Dojo
 
-Reviewed 31 December 2026. [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50) records verification and unresolved approvals. Keep personal data, tokens, signed contracts and correspondence out of GitHub. The operator is Ball Lightning AB. A monitored support mailbox and a backup owner still need confirmation.
+Reviewed 1 January 2027. [Issue #50](https://github.com/BallLightningAB/shipping-api-dojo/issues/50) records verification and unresolved approvals. Keep personal data, tokens, signed contracts and correspondence out of GitHub. The operator is Ball Lightning AB. A monitored support mailbox and a backup owner still need confirmation.
 
 ## Handling a rights request
 
@@ -30,3 +30,31 @@ Run `pnpm exec vitest run --config vitest.config.ts src/lib/account/privacy-rehe
 | Alternative hosting | [Self-service hosting review](hosting-alternatives.md) covers deploybase, Netlify, Eurobase and Cloudflare. | The Free team has a [verified private preview](hosting-alternatives.md#verified-private-staging--31-december-2026). No public migration. |
 
 The app retains structured delivery and billing records in its own database. New rows omit nested provider payloads. Existing records need a separate restricted review and lawful retention schedule. No historical deletion, automatic expiry job or legal approval has been performed. Keep the authenticated production export check deferred. Keep the canonical hostname, rights contacts and all callback paths live during any staging work.
+
+## Restricted review and retention decisions
+
+Reviewed 1 January 2027 for #50. The following limits are proposed operating rules pending controller approval. Current application code does not enforce these deadlines. A review count is never an instruction to delete.
+
+- Run [the aggregate inventory](../../scripts/privacy-inventory.sql) as a read-only role against one identified database at a time. First check that the twelve application tables exist. An absent schema means the inventory does not apply. Do not initialize a database to make a review pass. Keep the results restricted. The rehearsal tests both the counts and unchanged rows against the actual migrations.
+- The Free Neon project in Frankfurt showed no application tables on the primary and preview branches. A separate historical test branch contained the twelve tables. Aggregate equality checks matched the dev fixture addresses, subscription identifiers, provider and exact fixture payload shapes. The session and merge rows all mapped to those accounts. Neither billing nor email events were present. Expired sessions with device fields and older snapshots still need review. Treat network and device information as potentially personal even for test identities. No record values were exported or rows changed.
+- Vercel confirms a production database variable but conceals its value. This does not establish a binding to any inspected branch. Verify the deployed endpoint using trusted operator metadata before account activation, any cleanup, or a claim about production data. The [Free plan comparison](https://neon.com/docs/introduction/plans) lists compliance features under Scale. The [platform terms](https://neon.com/platform-terms) reference a DPA. Neither establishes the contract and covered purposes for this specific account.
+- The six-hour branch history window and [seven-day deleted-project recovery period](https://neon.com/docs/manage/projects) are separate. Neither confirms final expiry of every backup, fork, export or provider log. Inventory independent copies and recovery periods before closing erasures. After a restore, block access, reapply the restricted erasure register and verify the inventory before reopening.
+- Mail routing points to Proton. MX records do not establish that the specific rights alias works or that a backup operator monitors it. Verify the alias, access delegation, recent delivery and responsibility for absence cover inside the company account. Monitor Deploybase owner notices separately. No test message was sent.
+
+| Local record group | Review and proposed action |
+| --- | --- |
+| Sessions, verification and linked credentials | Review expired rows daily, remove expired tokens and session metadata within 24 hours after expiry when no hold applies. Revoke active credentials on closure. Review stored OAuth token fields for purpose and revoke unnecessary grants. |
+| Progress, practice, entitlements and certificates | Keep while needed for active service. Review inactive accounts yearly and at closure. Check any separate certificate verification obligation before erasure. |
+| Merge snapshots and delivery events | Review after 30 days. Remove debug copies and expired delivery details following case review. Retain the minimum suppression or dispute evidence separately with a reason and end date. |
+| Billing and subscription records | Review nonempty payloads and indirect links immediately. Separate operational data from statutory evidence. Record the applicable country, record type, legal period, owner and expiry for each hold before disposal. |
+| Test environments and rights case evidence | Review test environments at the end of each run and monthly until retired. Prefer disposable local fixtures. Review case records on closure, retaining only necessary proof with dated review of any hold. |
+
+The inventory reports counts of accounts with stored token fields, expired sessions and verification rows, merge history older than 30 days, nonempty subscription payloads and unlinked or populated event rows. It includes older email events. A null review count means there is no automated rule for that category. It cannot resolve nested ownership, statutory holds or erasure obligations.
+
+## Static mirror processing assessment
+
+Ball Lightning AB needs to deliver the requested public assets and protect availability. A static response requires network routing and request metadata. Short security logs can help investigate faults and abuse. Repeat audits work offline. No batch submission, account, forms, analytics, cross-site profiling or visitor identifier is needed. The [EDPB guidance](https://www.edpb.europa.eu/sme/be-compliant/process-personal-data-lawfully_en) requires weighing legitimate interests against individual rights.
+
+Visitors can reasonably expect access logs. They may not expect global DNS, public file replication or that a URL can contain sensitive text. Mitigations are a public-file allowlist, no tracking, no-referrer, blocked browser connections, normal EEA edge delivery, short provider log windows, a local notice on entry pages and contact and objection rights. No secrets or personal files may be replicated. Keep real inputs out of paths, query strings and referrers. A user’s choice about WebMCP only controls page access. It cannot retroactively authorize requests, waive rights or fix missing processing terms. Separate agent providers can receive inputs under their own terms.
+
+Record the controller's review of necessity, retention and residual transfer risk before publication. Review provider notices promptly and reassess on changes to processing, audience or hosting. If an incident occurs, contain it, record the awareness time, assess risk and follow [GDPR Articles 33 and 34](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng). If notification is required, the controller's 72-hour target runs from awareness. Do not wait for the full provider investigation. Assess high-risk notifications to affected people separately.

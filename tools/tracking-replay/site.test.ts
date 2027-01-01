@@ -50,6 +50,8 @@ test("builds a reproducible staging site without the course, secrets or package 
 		"audit.ts",
 		"browser.ts",
 		"preview.ts",
+		"mirror.ts",
+		"mirror-notice.html",
 		"preview-notice.html",
 	]) {
 		cpSync(join(import.meta.dirname, name), join(cwd, name), {
@@ -133,6 +135,37 @@ test("builds a reproducible staging site without the course, secrets or package 
 		previewGuide.includes('id="allow-tool" hidden') &&
 			previewGuide.includes('id="decline-tool" hidden')
 	);
+	const mirrorArgs = [
+		"--mirror",
+		"https://shipping-replay-staging.on.deploybase.dev",
+		"a".repeat(40),
+	];
+	const guideFile = join(cwd, "site", `${base}.html`);
+	const originalGuide = readFileSync(guideFile, "utf8");
+	writeFileSync(
+		guideFile,
+		originalGuide.replace(
+			"Open https://shipping.apidojo.app/agents/tracking-replay.html",
+			"Visit the guide"
+		)
+	);
+	assert.ok(
+		build(...mirrorArgs).stderr.includes("Missing agent permission instruction")
+	);
+	writeFileSync(guideFile, originalGuide);
+	const privacyFile = join(cwd, "mirror-notice.html");
+	const originalPrivacy = readFileSync(privacyFile, "utf8");
+	writeFileSync(
+		privacyFile,
+		originalPrivacy.replaceAll("info@balllightning.cloud", "")
+	);
+	assert.ok(
+		build(...mirrorArgs).stderr.includes("Missing required hosting disclosure")
+	);
+	writeFileSync(privacyFile, originalPrivacy);
+	assert.equal(build(...mirrorArgs).status, 0);
+	writeFileSync(join(cwd, "dist/mirror/404.html"), "stale");
+	assert.match(build(...mirrorArgs).stderr, unexpectedOutput);
 	assert.notEqual(build("--unknown").status, 0);
 	writeFileSync(join(alternate, ".env"), "test only");
 	assert.match(build("--deploybase").stderr, unexpectedOutput);

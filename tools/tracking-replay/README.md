@@ -77,7 +77,7 @@ Copy this directory alone from a clean checkout, including the license. From tha
 
 For a deploybase trial run `node build-site.ts --deploybase` and use **only** `dist/deploybase`. This changes the staging header pattern to `/*` as required by [deploybase](https://docs.deploybase.eu/concepts/deployments/#custom-response-headers). A dashboard upload publishes directly. For a test use a [CLI preview](https://docs.deploybase.eu/guides/deploy-prebuilt/) after the organization has accepted the terms. Neither build uploads files.
 
-Use this build on a **private branch preview only**. The Deploybase sign-in redirect sets a ten-minute access-state cookie. The custom `404.html` keeps the security headers on missing preview routes. [Deploybase documents different behavior on production domains](https://docs.deploybase.eu/concepts/deployments/), where this fallback may return 200. Verify the real HTTP status and header policy separately before considering a public site.
+Use this build on a **private branch preview only**. The Deploybase sign-in redirect sets a ten-minute access-state cookie. The custom `404.html` keeps the security headers on missing preview routes. The [deployment guide](https://docs.deploybase.eu/concepts/deployments/) warns of a soft 404 while the [changelog](https://app.deploybase.eu/changelog) reports a fix. Verify the real HTTP status and header policy separately before considering a public site.
 
 The Deploybase build also adds hosting limits to both HTML pages and the manifest. Browser-agent access starts off and can be withdrawn. Bundled cases and offline use remain available. Run `node preview-smoke.ts` with the repository Playwright installation to test the invitation, a deep link, refusal, cancellation during registration, withdrawal and reload at two widths.
 
@@ -101,3 +101,20 @@ node --test *.test.ts
 ```
 
 The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file with Get-FileHash on Windows or shasum -a 256 on macOS and Linux. Remove the MCP client entry and downloaded file to uninstall. No service is registered.
+
+
+## Prepare the independent Deploybase mirror
+
+The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.
+
+```sh
+origin=https://shipping-replay-staging.on.deploybase.dev
+revision=$(git rev-parse HEAD)
+node --test mirror.test.ts site.test.ts
+node preview-smoke.ts
+node build-site.ts --mirror "$origin" "$revision"
+```
+
+The tests build into separate fixture directories. Package only the 17 files in `dist/mirror`, including the hidden skill index and both routing files. Never promote the private preview. The mirror has different rights information and no team login. Agents should stay on its own origin for instructions, examples and schemas. GitHub hosts the source and release downloads.
+
+After an authorized release to that address, run `node verify-mirror.ts "$origin" "$revision"` from the exact source, then repeat after the provider's cache purge. The verifier checks 15 served files, two aliases and ten missing routes. A redirect, login cookie, changed content, unexpected MIME type, missing security header or wrong status fails the check. Follow the [release and recovery checks](../../specs/current-changes/hosting-alternatives.md#independent-mirror-candidate) before linking the mirror anywhere.

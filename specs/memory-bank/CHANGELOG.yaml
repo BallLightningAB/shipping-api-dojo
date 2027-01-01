@@ -1,8 +1,23 @@
 entries:
-  - date: "2026-12-31"
-    version: "1.4.1.34"
+  - date: "2027-01-01"
+    version: "1.4.1.35"
     commit: pending
     status: prepared
+    title: "feat(privacy): prepare an isolated Deploybase mirror and retention review"
+    details: |-
+      Build the static agent mirror separately with local disclosures and explicit browser permission.
+      Verify the assigned hostname, source links, skill digest, error handling and headers.
+      Add a read-only retention inventory and rehearse it against all twelve tables.
+      Distinguish the historical test branch from the unconfirmed production binding.
+      Record 168 app, 57 standalone and 30 browser passes and the pending release decisions.
+      Keep the private preview and public domain unchanged.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2026-12-31"
+    version: "1.4.1.34"
+    commit: 320e5d0e7bee4302280aebf053247c41d56fe3c6
+    status: committed
     title: "fix(agents): protect Deploybase preview errors and disclose sign-in cookies"
     details: |-
       Stage only the opt-in auditor on the private Free preview with statistics disabled.
