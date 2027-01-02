@@ -1,3 +1,12 @@
+import {
+	ClientOnly,
+	createFileRoute,
+	Link,
+	useNavigate,
+} from "@tanstack/react-router";
+import { useStore } from "@tanstack/react-store";
+import { Download, LogOut, Mail, Trash2, Upload } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,15 +26,6 @@ import { parseProgress } from "@/lib/progress/progress.schema";
 import { saveProgress } from "@/lib/progress/progress.storage";
 import { progressStore } from "@/lib/progress/progress.store";
 import { generateCanonical, generateMeta } from "@/lib/seo/meta";
-import {
-	ClientOnly,
-	createFileRoute,
-	Link,
-	useNavigate,
-} from "@tanstack/react-router";
-import { useStore } from "@tanstack/react-store";
-import { Download, LogOut, Mail, Trash2, Upload } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/settings")({
 	head: () => ({
@@ -530,6 +530,26 @@ function SettingsPanel() {
 		null
 	);
 	const [isExportingAccount, setIsExportingAccount] = useState(false);
+	const sessionId = session.data?.session.id;
+	const activeExport = useRef<AbortController | null>(null);
+	useEffect(() => {
+		setAccountExportStatus(null);
+		setIsExportingAccount(false);
+		if (!sessionId) {
+			return;
+		}
+		function cancelExport() {
+			activeExport.current?.abort();
+			activeExport.current = null;
+			setIsExportingAccount(false);
+		}
+		window.addEventListener("pagehide", cancelExport);
+		return () => {
+			window.removeEventListener("pagehide", cancelExport);
+			activeExport.current?.abort();
+			activeExport.current = null;
+		};
+	}, [sessionId]);
 	const [currentEntitlements, setCurrentEntitlements] = useState<{
 		capabilities: string[];
 		source: string;
@@ -614,24 +634,59 @@ function SettingsPanel() {
 	}
 
 	async function handleAccountExport() {
+		const accountId = session.data?.user.id;
+		if (!(sessionId && accountId) || activeExport.current) {
+			return;
+		}
+		const controller = new AbortController();
+		activeExport.current = controller;
 		setAccountExportStatus(null);
 		setIsExportingAccount(true);
-
 		try {
-			const exportData = await getAccountPrivacyExport();
+			const exportData = await getAccountPrivacyExport({
+				signal: controller.signal,
+			});
+			if (controller.signal.aborted) {
+				return;
+			}
+			// A different tab can sign out or switch accounts while the export runs.
+			const current = await authClient.getSession({
+				query: { disableCookieCache: true },
+				fetchOptions: { cache: "no-store", signal: controller.signal },
+			});
+			if (controller.signal.aborted) {
+				return;
+			}
+			if (
+				current.error ||
+				current.data?.session.id !== sessionId ||
+				current.data.user.id !== accountId ||
+				exportData.account.id !== accountId
+			) {
+				setAccountExportStatus(
+					"Session changed or expired. Refresh before exporting again."
+				);
+				return;
+			}
 			const blob = new Blob([JSON.stringify(exportData, null, 2)], {
 				type: "application/json",
 			});
+			const link = document.createElement("a");
 			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = `shipping-api-dojo-account-export-${new Date().toISOString().slice(0, 10)}.json`;
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-			URL.revokeObjectURL(url);
-			setAccountExportStatus("Account export downloaded.");
+			try {
+				link.href = url;
+				link.download = `shipping-api-dojo-account-export-${new Date().toISOString().slice(0, 10)}.json`;
+				document.body.appendChild(link);
+				link.click();
+			} finally {
+				URL.revokeObjectURL(url);
+				link.remove();
+			}
+			setAccountExportStatus("Account export download requested.");
 		} catch (error) {
+			if (controller.signal.aborted) {
+				return;
+			}
 			captureException(error, {
 				operation: "account_privacy_export",
 				route: "/settings",
@@ -640,7 +695,10 @@ function SettingsPanel() {
 				"Could not export account data. Contact support if the problem persists."
 			);
 		} finally {
-			setIsExportingAccount(false);
+			if (activeExport.current === controller) {
+				activeExport.current = null;
+				setIsExportingAccount(false);
+			}
 		}
 	}
 
