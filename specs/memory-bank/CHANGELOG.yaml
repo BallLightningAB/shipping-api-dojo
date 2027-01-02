@@ -1,8 +1,34 @@
 entries:
-  - date: "2027-01-01"
-    version: "1.4.1.41"
+  - date: "2027-01-02"
+    version: "1.4.1.43"
     commit: pending
     status: prepared
+    title: "docs(agents): record verified production cutover to replay.apidojo.app"
+    details: |-
+      Record the 17-file Deploybase release from 8d2a8ff and retain the prior rollback.
+      Verify the primary, old hostname redirects and three synthetic browser examples.
+      Keep the training app and registry setup links on their existing canonical host.
+    refs:
+      - "#50"
+      - "#61"
+  - date: "2027-01-01"
+    version: "1.4.1.42"
+    commit: 60b21a9195e0519d11939e3eacbbaa34afd39416
+    status: committed
+    title: "feat(agents): support the branded replay host and rollback"
+    details: |-
+      Verify the #60 release and portfolio #71 in production. Preserve the course origin.
+      Allow the exact branded mirror origin and test both it and the assigned hostname.
+      Carry forward the Issue #40 README correction and refresh public checks while paid signup is paused.
+      DNS, TLS and live primary verification remain pending.
+    refs:
+      - "#40"
+      - "#50"
+      - "#60"
+  - date: "2027-01-01"
+    version: "1.4.1.41"
+    commit: 15b0499263dda40be87279191eba459b0755c889
+    status: committed
     title: "test(agents): verify registry identity and unbranded discovery"
     details: |-
       Verified PR #59 squash cdd3a586cb017c6f72df0880e43a99a69d6c17ba on main.

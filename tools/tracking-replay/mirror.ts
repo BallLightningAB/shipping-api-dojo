@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 
-// The existing Free project slug includes "-staging" even on its assigned public hostname.
-const address = "https://shipping-replay-staging.on.deploybase.dev";
+// Exact primary origins for cutover and rollback. Never accept arbitrary subdomains.
+const addresses = new Set([
+	"https://shipping-replay-staging.on.deploybase.dev",
+	"https://replay.apidojo.app",
+]);
 const whitespace = /\s+/g;
 const revision = /^[a-f\d]{40}$/;
 const course = "https://shipping.apidojo.app";
@@ -13,7 +16,7 @@ const privacy =
 	"Never put data in URLs. Use redacted inputs only. Deploybase and Bunny.net receive request metadata. EEA delivery by default, global DNS and public replicas. Read the hosting notice before use.";
 
 export function mirrorOptions(origin: string, commit: string) {
-	if (!(origin === address && revision.test(commit))) {
+	if (!(addresses.has(origin) && revision.test(commit))) {
 		throw new Error(
 			"Provide the Deploybase site origin and the full source commit"
 		);

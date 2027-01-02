@@ -9,7 +9,7 @@ import scenarios from "./site/agents/tracking-replay/scenarios.json" with {
 
 // Test the generated files without exposing a port or sending a request to a provider.
 const mirror = {
-	origin: "https://shipping-replay-staging.on.deploybase.dev",
+	origin: "https://replay.apidojo.app",
 	commit: "a".repeat(40),
 };
 const fixtures = join(import.meta.dirname, "dist", "browser-fixtures");

@@ -136,3 +136,23 @@ The release uses a single manual owner dispatch on main. Verify the exact versio
 - [ ] Keep independent usage and recurring demand unconfirmed. The v1.1.0 aggregate GitHub counters included controlled verification downloads. At 16:15 UTC the executable and checksums each showed 5 and the source archive 2. Use these as a baseline only. Avoid adding visitor identifiers. Track opt-in feedback, independent reports and cross-service needs separately.
 
 Use `node tools/tracking-replay/verify-registry.ts` to repeat the metadata and search checks without credentials, batch data or downloads. At 21:15 UTC the approved metadata still matched and the same three queries returned the listing first.
+
+## Branded mirror preparation · 1 January 2027
+
+Shipping #60 shipped as 98fb6c68cf756ec7fe0991e4d12f725ada03b569. Ball Lightning #71 shipped as 9c46375962db2c4b42aef69a155d6a199177092e. Two production passes covered 52 localized routes and four direct portfolio links in each language.
+
+Deploybase Free has one site. The proposed primary replay.apidojo.app is registered with external DNS pending. Keep related replay capabilities on paths under this host. Keep shipping.apidojo.app for the account application and preserve the original setup URL and 70 canonical routes.
+
+Use the dashboard ownership TXT and DNS-only CNAME for replay alone. Wait for TLS. Retain the previous deployment and register no additional sites. Verify the branded 17-file bundle against the exact release revision. Keep analytics off and noindex during validation. Check the primary twice with verify-mirror.ts and verify the legacy alias separately. On failure restore the assigned primary and previous deployment before detaching any new DNS. Do not publish verification tokens in project tracking.
+
+PR #61 validation covered 168 app tests, 67 standalone tests and 31 Chromium tests including all five synthetic tiers on ephemeral PGlite. The first CodeQL run flagged a negative URL substring assertion. Check for the forbidden hostname regardless of scheme or case in every generated file. Runtime origin acceptance remains an exact allowlist.
+
+## Branded production mirror · 2 January 2027
+
+[replay.apidojo.app](https://replay.apidojo.app/agents/tracking-replay.html) is the primary address for the independent free auditor. [Deploybase release 726cc7d](https://app.deploybase.eu/deployments/726cc7dd-fa1f-4fc9-b24d-ff8ac5ad5e7a) serves 17 static files from [8d2a8ff](https://github.com/BallLightningAB/shipping-api-dojo/commit/8d2a8ff39faa8ae79c88332462dc2833b10e1bba). The dashboard accepted only the verified mirror directory. The locally retained ZIP of the same files has SHA-256 c7509a4b479b6732ae923ee8311cd5dc9e3ffd52ac69b20310ee9b746bc467b7.
+
+The external Cloudflare zone gained one DNS-only CNAME and one ownership TXT. All 16 prior records stayed in place. The first HTTPS probe encountered the CDN default certificate. Waited for valid TLS and verified the old release on the new host before uploading. The new host passed all 27 checks before redirect activation. Six old URLs returned path-preserving 301s. A browser retained the examples fragment and returned preserve, refresh and review with WebMCP off. All 70 course URLs, 13 canonical assets and the MCP Registry record remained valid.
+
+Analytics remain off. The host still processes connection metadata. Global DNS and public replicas outside the EEA remain disclosed. The mirror stays noindex with the existing shipping guide canonical. Do not infer independent adoption or full GDPR compliance. For rollback, select no primary before restoring release 699bf5f4-fc88-46ee-9af7-0cc8a3c46a31. Retain the branded DNS and certificate while any cached redirects remain.
+
+After switching the primary, all 27 checks and six redirect checks passed at 06:53:19 and 06:55:15 UTC. The certificate validated for replay.apidojo.app.

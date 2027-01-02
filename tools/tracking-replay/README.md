@@ -119,15 +119,18 @@ The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file 
 
 ## Live free agent tool
 
-[Open the guide](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.html) or read the [machine-readable manifest](https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.json). The provider hostname includes `staging` even for production. The separate team preview requires login.
+[Open the guide](https://replay.apidojo.app/agents/tracking-replay.html) or read the [machine-readable manifest](https://replay.apidojo.app/agents/tracking-replay.json). The old provider address permanently redirects to this host. The separate team preview requires login.
 
 ## Prepare the independent Deploybase mirror
 
 The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.
 
 ```sh
-origin=https://shipping-replay-staging.on.deploybase.dev
-revision=$(git rev-parse HEAD)
+# Verify the published deployment against its source revision.
+origin=https://replay.apidojo.app
+revision=8d2a8ff39faa8ae79c88332462dc2833b10e1bba
+# For a new release, use its clean checkout and full revision instead.
+# The original rollback origin is https://shipping-replay-staging.on.deploybase.dev
 node --test mirror.test.ts site.test.ts
 node preview-smoke.ts
 node build-site.ts --mirror "$origin" "$revision"
