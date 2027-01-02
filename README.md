@@ -292,12 +292,13 @@ preview deploys Sentry-free unless a maintainer explicitly opts in.
   present, so the default `pnpm build` path never tries to upload source maps
   or contact Sentry.
 
-Privacy posture (issue `#26`): the wrapper only accepts non-PII tag-shaped
-context (`route`, `operation`, `tier`, `fallbackTier`, `environment`). The
-`beforeSend` hook in `@/src/lib/observability/sentry-init.ts` strips the
-user block, request headers, query strings, and any `extra` fields as a
-last-line defense. Session Replay and PII forwarding are explicitly
-disabled (`sendDefaultPii: false`).
+The application logger accepts only predefined operation, route and fallback tier
+values for console and Sentry reports. It substitutes a fixed error and discards
+the original message, cause and stack. This limits debugging to the call site and
+approved labels. The SDK's separate `beforeSend` hook removes the user block,
+request headers, query strings and extra fields. Automatic SDK events still
+require separate review. Browser diagnostics also require
+`VITE_ENABLE_CLIENT_DIAGNOSTICS=true`.
 
 To verify a test event after configuring a DSN:
 
