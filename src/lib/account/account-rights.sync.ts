@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { requireRequestSession } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
 import {
 	billingEvents,
 	emailEvents,
+	practiceSeeds,
 	progressMergeEvents,
 	session,
 	subscriptions,
@@ -51,6 +52,11 @@ export interface AccountPrivacyExport {
 	} | null;
 	exportedAt: string;
 	exportVersion: number;
+	practiceSummary: Array<{
+		surface: string;
+		savedConfigurations: number;
+		lastUpdated: Date | null;
+	}> | null;
 	progress: {
 		progressJson: ProgressData;
 		updatedAt: Date;
@@ -203,6 +209,40 @@ export const getAccountPrivacyExport = createServerFn({
 		throw new Error("ACCOUNT_EXPORT_USER_NOT_FOUND");
 	}
 
+	// Each row represents one saved practice configuration.
+	const practiceRows = await db
+		.select({
+			surface: practiceSeeds.surface,
+			savedConfigurations: count(),
+			lastUpdated: max(practiceSeeds.updatedAt),
+		})
+		.from(practiceSeeds)
+		.where(
+			and(
+				eq(practiceSeeds.userId, userId),
+				inArray(practiceSeeds.surface, [
+					"lesson",
+					"arena-cards",
+					"arena-scenario",
+				])
+			)
+		)
+		.groupBy(practiceSeeds.surface)
+		.orderBy(practiceSeeds.surface)
+		.catch((error: unknown) => {
+			// Older deployments may predate the optional practice table.
+			const cause = error instanceof Error && error.cause ? error.cause : error;
+			if (
+				cause &&
+				typeof cause === "object" &&
+				"code" in cause &&
+				cause.code === "42P01"
+			) {
+				return null;
+			}
+			throw error;
+		});
+
 	const exportPayload: AccountPrivacyExport = {
 		account: accountRow,
 		billingEvents: billingRows,
@@ -217,6 +257,7 @@ export const getAccountPrivacyExport = createServerFn({
 			: null,
 		exportVersion: 1,
 		exportedAt: new Date().toISOString(),
+		practiceSummary: practiceRows,
 		progress: progressRow
 			? {
 					...progressRow,
@@ -225,6 +266,10 @@ export const getAccountPrivacyExport = createServerFn({
 			: null,
 		progressMergeEvents: mergeEventRows,
 		serviceNotes: [
+			practiceRows === null
+				? "Practice summaries are unavailable. Contact support for a manual review."
+				: "Practice summaries count saved configurations by area. They do not measure attempts.",
+			"Contact support to request detailed practice records or certificates. These require manual review.",
 			"Payment-card details are handled by the payment provider and are not exported from this app.",
 			"Deletion requests are currently reviewed manually because account data can span auth, progress, subscriptions, billing events, and email-event records.",
 			"Some billing, fraud-prevention, abuse-prevention, legal, or accounting records may need to be retained even after a deletion request is processed.",

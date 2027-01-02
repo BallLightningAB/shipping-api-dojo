@@ -51,6 +51,7 @@ test.describe("account privacy exports", () => {
 					throw new Error("Missing synthetic identity");
 				}
 				expect(body.includes(me.email)).toBe(true);
+				expect(body).toContain("practiceSummary");
 				expect(body.includes(me.password)).toBe(false);
 				expect(forbiddenField.test(body)).toBe(false);
 				for (const other of tiers) {

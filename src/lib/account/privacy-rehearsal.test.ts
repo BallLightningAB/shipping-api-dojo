@@ -13,6 +13,7 @@ import {
 	vi,
 } from "vitest";
 import { schema } from "@/lib/db/schema";
+import { getAccountPrivacyExport } from "./account-rights.sync";
 import "@/routes/api/webhooks/creem";
 import "@/routes/api/webhooks/resend";
 
@@ -25,6 +26,7 @@ const recipient = "target@example.invalid";
 type Handler = (arg: { request: Request }) => Promise<Response>;
 const state = vi.hoisted(() => ({
 	posts: new Map<string, Handler>(),
+	responseHeader: vi.fn(),
 	capture: vi.fn(),
 	email: vi.fn(),
 }));
@@ -35,6 +37,17 @@ vi.mock("@tanstack/react-router", () => ({
 			state.posts.set(path, options.server.handlers.POST);
 			return options;
 		},
+}));
+vi.mock("@tanstack/react-start", () => ({
+	createServerFn: () => ({
+		handler: (handler: () => Promise<unknown>) => handler,
+	}),
+}));
+vi.mock("@tanstack/react-start/server", () => ({
+	setResponseHeader: state.responseHeader,
+}));
+vi.mock("@/lib/auth/server", () => ({
+	requireRequestSession: async () => ({ user: { id: "target" } }),
 }));
 vi.mock("@/lib/db/client", () => ({ getDb: () => db }));
 vi.mock("@/lib/observability/logger", () => ({
@@ -306,4 +319,69 @@ it("returns only aggregate retention counts and leaves every fixture unchanged",
 		billing_events: 3,
 	});
 	expect(await snapshot()).toEqual(baseline);
+});
+
+it("exports only the signed-in user's saved practice counts and dates", async () => {
+	const initial = await getAccountPrivacyExport();
+	expect(initial.practiceSummary).toEqual([]);
+	await pg.exec(`
+ INSERT INTO practice_seeds (id,user_id,surface,scope,seed,updated_at) VALUES
+ ('s1','target','lesson','private-lesson',9990001,'2026-03-01T10:00:00Z'),
+ ('s2','target','lesson','private-lesson-2',9990002,'2026-03-02T10:00:00Z'),
+ ('s3','control','lesson','foreign-lesson',9990003,'2026-03-03T10:00:00Z'),
+ ('s4','control','arena-cards','foreign-cards',9990004,'2026-03-04T10:00:00Z'),
+ ('s5','target','unexpected-private','private-scope',9990005,'2026-03-05T10:00:00Z'),
+ ('s6','target','arena-scenario','private-scenario',9990006,'2026-03-06T10:00:00Z');
+ INSERT INTO certificates (id,user_id,certificate_type,credential_id,credential_url,metadata)
+ VALUES ('cert','target','demo','private-id','https://example.invalid/private','{"detail":"private-detail"}');
+ `);
+	const result = await getAccountPrivacyExport();
+	expect(state.responseHeader).toHaveBeenCalledWith(
+		"Cache-Control",
+		"private, no-store"
+	);
+	expect(result.practiceSummary).toStrictEqual([
+		{
+			surface: "arena-scenario",
+			savedConfigurations: 1,
+			lastUpdated: new Date("2026-03-06T10:00:00Z"),
+		},
+		{
+			surface: "lesson",
+			savedConfigurations: 2,
+			lastUpdated: new Date("2026-03-02T10:00:00Z"),
+		},
+	]);
+	const serialized = JSON.stringify(result);
+	for (const marker of [
+		"private-",
+		"foreign-",
+		"999000",
+		"unexpected-private",
+		"example.invalid/private",
+		"control@example.invalid",
+		"credentialId",
+		"credentialUrl",
+	]) {
+		expect(serialized).not.toContain(marker);
+	}
+});
+
+it("distinguishes a missing practice table from an account with no saved configurations", async () => {
+	await pg.exec(
+		"ALTER TABLE practice_seeds RENAME TO practice_seeds_legacy_fixture"
+	);
+	const result = await getAccountPrivacyExport();
+	expect(result.account.email).toBe(recipient);
+	expect(result.practiceSummary).toBeNull();
+	expect(result.serviceNotes).toContain(
+		"Practice summaries are unavailable. Contact support for a manual review."
+	);
+});
+
+it("does not hide other practice query errors", async () => {
+	await pg.exec(
+		"ALTER TABLE practice_seeds RENAME COLUMN surface TO obsolete_surface"
+	);
+	await expect(getAccountPrivacyExport()).rejects.toThrow();
 });

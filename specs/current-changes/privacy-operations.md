@@ -88,3 +88,11 @@ An in-memory transport using the installed SDK received one filtered synthetic e
 Settings allows one in-flight account export. After the server returns the private response, the browser checks a fresh session without cookie caching. Both the session and user must still match the initiating account, and the response must belong to that user. A mismatch prevents file creation. Page dismissal and component cleanup cancel pending work. The temporary link and object URL are cleaned up even if the click fails. The browser reports that a download was requested because it cannot confirm the user saved the file.
 
 Exercise these paths only with synthetic local accounts. The Chromium suite covers expiry, switching from the free account to the Pro account, page dismissal and a failed download click, in addition to five successful export roles. Cancellation cannot recall data already sent by the server or remove an existing file from the device. The authenticated production check remains deferred.
+
+## Practice and certificate coverage · 2 January 2027
+
+The version 1 export adds `practiceSummary`. It includes a count of saved configurations and the latest update for each supported area. Lesson, arena card and arena scenario rows are filtered by the authenticated user ID before aggregation. These counts cannot establish how many times someone practiced. Scope strings, raw seeds and row identifiers are excluded. An empty list means no matching rows. A null value means the practice table was unavailable on an older deployment. Other database errors fail the export.
+
+Keep certificate access under manual review. The certificate table has an indexed user ID without a database foreign key to the account, and the application currently has no issuer workflow that establishes the link. Verify the record and owner before sharing any details. The self-service download excludes certificate credentials, share URLs and unstructured metadata. The Settings page and export notes direct users to support for detailed practice and certificate requests.
+
+The in-memory rehearsal checks two accounts, distinct dates, unsupported areas, private markers, a missing table and an unrelated query failure. This does not establish which records exist in production.
