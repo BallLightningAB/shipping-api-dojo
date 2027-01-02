@@ -1,8 +1,19 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.47"
+    version: "1.4.1.48"
     commit: pending
     status: prepared
+    title: "fix(privacy): filter automatic diagnostic events across all entry points"
+    details: |-
+      Build error reports from fixed fields and discard attachments and transactions.
+      Check the installed SDK with an in-memory transport and update privacy disclosures.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-02"
+    version: "1.4.1.47"
+    commit: 7daeaf4ac0521d5b176af7eeecfc15884a16306f
+    status: released
     title: "fix(privacy): limit application error reports to fixed labels"
     details: |-
       Drop raw errors and dynamic context before console logging or Sentry capture.

@@ -166,9 +166,12 @@ function PrivacyPolicyPage() {
 							<strong>Vercel</strong> delivers pages and runs the app. Requests
 							can include your IP address, URL, time and browser information.
 							Server errors may generate diagnostic reports through{" "}
-							<strong>Sentry</strong>. Browser diagnostics are off unless we
-							explicitly enable them in a site build with a reporting
-							destination.
+							<strong>Sentry</strong>. We use fixed error descriptions and
+							predefined operation and route labels. We remove request details,
+							original messages and stack traces from error reports before
+							sending them. Reports can include a unique event ID and software
+							version. Browser diagnostics are off unless we explicitly enable
+							them in a site build with a reporting destination.
 						</li>
 						<li>
 							<strong>Neon (Frankfurt)</strong> stores account, progress,

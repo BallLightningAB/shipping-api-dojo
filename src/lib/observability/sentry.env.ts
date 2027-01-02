@@ -20,7 +20,6 @@ const sentryEnvSchema = z
 		SENTRY_DSN: z.string().url().optional(),
 		SENTRY_ENVIRONMENT: z.string().min(1).optional(),
 		SENTRY_RELEASE: z.string().min(1).optional(),
-		SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
 		VITE_SENTRY_DSN: z.string().url().optional(),
 	})
 	.partial();
@@ -31,7 +30,6 @@ export interface ResolvedSentryConfig {
 	dsn: string;
 	environment: string;
 	release: string | undefined;
-	tracesSampleRate: number;
 }
 
 /**
@@ -74,7 +72,6 @@ export function resolveSentryEnv(
 		dsn,
 		environment: parsed.SENTRY_ENVIRONMENT ?? "development",
 		release: parsed.SENTRY_RELEASE,
-		tracesSampleRate: parsed.SENTRY_TRACES_SAMPLE_RATE ?? 0,
 	};
 }
 

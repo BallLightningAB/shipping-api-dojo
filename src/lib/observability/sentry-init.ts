@@ -1,23 +1,6 @@
-import type { ErrorEvent, EventHint } from "@sentry/tanstackstart-react";
 import * as Sentry from "@sentry/tanstackstart-react";
-import { type ScrubbableEvent, scrubSentryEvent } from "./sentry-scrubber";
+import { diagnosticOptions } from "./sentry-scrubber.mjs";
 import { getServerSentryConfig } from "./sentry.env";
-
-/**
- * Adapt the plain-JSON `scrubSentryEvent` helper to Sentry's `beforeSend`
- * signature. Sentry's `ErrorEvent` type is structurally similar to our
- * `ScrubbableEvent` but carries extra discriminants (`type`, transaction
- * fields) that the scrubber does not need to know about. The cast through
- * `unknown` preserves those extra fields intact while letting the scrubber
- * operate on the subset it cares about.
- */
-export function sentryBeforeSend(
-	event: ErrorEvent,
-	_hint: EventHint
-): ErrorEvent {
-	const scrubbed = scrubSentryEvent(event as unknown as ScrubbableEvent);
-	return scrubbed as unknown as ErrorEvent;
-}
 
 /**
  * Initialize server-side Sentry if a DSN is configured and the SDK is not
@@ -50,13 +33,5 @@ export function initServerSentryOnce(env: NodeJS.ProcessEnv = process.env) {
 		return;
 	}
 
-	Sentry.init({
-		beforeSend: sentryBeforeSend,
-		dsn: config.dsn,
-		enableLogs: false,
-		environment: config.environment,
-		release: config.release,
-		sendDefaultPii: false,
-		tracesSampleRate: config.tracesSampleRate,
-	});
+	Sentry.init(diagnosticOptions(config));
 }

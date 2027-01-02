@@ -1,102 +1,140 @@
+import * as Sentry from "@sentry/tanstackstart-react";
 import { describe, expect, it } from "vitest";
+import { diagnosticOptions, scrubSentryEvent } from "./sentry-scrubber.mjs";
 
-import { scrubSentryEvent } from "./sentry-scrubber";
+const secret = "synthetic@example.invalid";
+const eventId = "a".repeat(32);
+const options = diagnosticOptions({
+	dsn: "https://synthetic@ingest.example.invalid/1",
+	environment: "test",
+	release: "test-release",
+});
 
-describe("scrubSentryEvent", () => {
-	it("strips user, extra, and sensitive request fields", () => {
+describe("diagnostic privacy", () => {
+	it("rebuilds automatic exceptions without copying arbitrary fields or changing the input", () => {
 		const event = {
-			contexts: { os: { name: "macOS" } },
-			exception: { values: [{ type: "Error" }] },
-			extra: { token: "bearer abc" },
-			message: "boom",
+			type: undefined,
+			event_id: eventId,
+			user: { email: secret, ip_address: "127.0.0.1" },
 			request: {
-				cookies: { session: "s" },
-				data: { password: "secret" },
-				env: { REMOTE_ADDR: "127.0.0.1" },
-				headers: { authorization: "Bearer abc" },
 				method: "POST",
-				query_string: "token=abc",
-				url: "https://shipping.apidojo.app/settings?email=alice@example.com#fragment",
+				url: `/lesson/${secret}`,
+				headers: { authorization: secret },
+				data: { email: secret },
+			},
+			contexts: { trace: { trace_id: secret, span_id: secret } },
+			breadcrumbs: [{ message: secret }],
+			message: secret,
+			transaction: secret,
+			exception: {
+				values: [
+					{
+						type: secret,
+						value: secret,
+						stacktrace: {
+							frames: [{ filename: secret, vars: { email: secret } }],
+						},
+					},
+					{ value: secret },
+				],
 			},
 			tags: {
+				operation: "account_privacy_export",
 				route: "/settings",
-				user_agent:
-					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537",
+				release: secret,
 			},
-			user: { email: "alice@example.com", ip_address: "127.0.0.1" },
+			extra: { payload: secret },
+			fingerprint: [secret],
+			environment: secret,
+			release: secret,
+			futureField: secret,
 		};
-
-		const scrubbed = scrubSentryEvent(event);
-
-		expect(scrubbed.user).toBeUndefined();
-		expect(scrubbed.extra).toBeUndefined();
-		expect(scrubbed.request).toStrictEqual({
-			method: "POST",
-			url: "https://shipping.apidojo.app/settings",
-		});
-		expect(scrubbed.tags).toStrictEqual({ route: "/settings" });
-		expect(scrubbed.contexts).toStrictEqual({});
-		// The SDK discriminants we preserve should still round-trip.
-		expect(scrubbed.exception).toStrictEqual({ values: [{ type: "Error" }] });
-		expect(scrubbed.message).toBe("boom");
-	});
-
-	it("strips query and hash from non-absolute URLs", () => {
-		const event = {
-			request: {
-				method: "GET",
-				url: "/lesson/abc?seed=123#fragment",
+		const clean = options.beforeSend(event, {});
+		expect(clean).toStrictEqual({
+			type: undefined,
+			event_id: eventId,
+			environment: "test",
+			release: "test-release",
+			level: "error",
+			tags: { operation: "account_privacy_export", route: "/settings" },
+			fingerprint: ["shipping-api-dojo", "account_privacy_export", "/settings"],
+			exception: {
+				values: [
+					{ type: "Error", value: "Shipping API Dojo operation failed" },
+				],
 			},
-		};
-
-		const scrubbed = scrubSentryEvent(event);
-
-		expect(scrubbed.request).toStrictEqual({
-			method: "GET",
-			url: "/lesson/abc",
 		});
+		expect(event.user.email).toBe(secret);
 	});
-
-	it("returns a new object so callers cannot accidentally mutate Sentry input", () => {
-		const event = { user: { email: "alice@example.com" } };
-
-		const scrubbed = scrubSentryEvent(event);
-
-		expect(scrubbed).not.toBe(event);
-		expect(event.user).toStrictEqual({ email: "alice@example.com" });
-	});
-
-	it("strips breadcrumbs to prevent PII leakage from auto-captured console/fetch/UI events", () => {
-		const event = {
-			breadcrumbs: [
-				{
-					category: "console",
-					level: "log",
-					message: "user logged in alice@example.com",
-				},
-				{
-					category: "fetch",
-					data: {
-						method: "POST",
-						url: "https://api.example.com/login?token=abc",
-					},
-				},
-				{ category: "ui.click", message: "clicked button" },
-			],
-			message: "boom",
-		};
-
-		const scrubbed = scrubSentryEvent(event);
-
-		expect(scrubbed.breadcrumbs).toBeUndefined();
-		expect(scrubbed.message).toBe("boom");
-	});
-
-	it("drops tags when no allow-listed keys remain", () => {
-		const scrubbed = scrubSentryEvent({
-			tags: { session_id: "abc", user_agent: "Mozilla" },
+	it("drops dynamic identifiers, route values and exception text", () => {
+		const clean = scrubSentryEvent({
+			type: undefined,
+			event_id: secret,
+			tags: {
+				route: `/settings?user=${secret}`,
+				operation: secret,
+				side: secret,
+			},
+			message: secret,
 		});
-
-		expect(scrubbed.tags).toBeUndefined();
+		expect(clean?.tags).toEqual({});
+		expect(clean?.fingerprint).toEqual([
+			"shipping-api-dojo",
+			"automatic",
+			"unknown",
+		]);
+		expect(JSON.stringify(clean)).not.toContain(secret);
+	});
+	it("rejects events with out-of-band attachments", () => {
+		expect(
+			options.beforeSend(
+				{ type: undefined },
+				{ attachments: [{ filename: "data.txt", data: secret }] }
+			)
+		).toBeNull();
+	});
+	it("rejects transactions and disables propagation and extra reporting", () => {
+		expect(options.beforeSendTransaction()).toBeNull();
+		expect(
+			options.integrations([
+				{ name: "ProcessSession" },
+				{ name: "BrowserSession" },
+				{ name: "GlobalHandlers" },
+			])
+		).toEqual([{ name: "GlobalHandlers" }]);
+		expect(options.tracePropagationTargets).toEqual([]);
+		expect(options).not.toHaveProperty("tracesSampleRate");
+		expect(options.enableLogs).toBe(false);
+		expect(options.enableMetrics).toBe(false);
+		expect(options.sendClientReports).toBe(false);
+		expect(options.sendDefaultPii).toBe(false);
+	});
+	it("delivers a scrubbed envelope through the installed SDK without contacting a provider", async () => {
+		const envelopes: string[] = [];
+		Sentry.init({
+			...options,
+			defaultIntegrations: false,
+			transport: () => ({
+				send(envelope: unknown) {
+					envelopes.push(JSON.stringify(envelope));
+					return Promise.resolve({ statusCode: 200 });
+				},
+				flush() {
+					return Promise.resolve(true);
+				},
+			}),
+		});
+		try {
+			Sentry.captureException(new Error(secret), {
+				tags: { operation: "resolve_entitlements", route: secret },
+				extra: { email: secret },
+			});
+			await Sentry.flush(2000);
+			expect(envelopes).toHaveLength(1);
+			expect(envelopes[0]).toContain("resolve_entitlements");
+			expect(envelopes[0]).not.toContain(secret);
+		} finally {
+			await Sentry.close(2000);
+		}
 	});
 });

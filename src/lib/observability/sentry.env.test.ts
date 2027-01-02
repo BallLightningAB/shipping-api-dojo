@@ -18,7 +18,6 @@ describe("parseSentryEnv", () => {
 		expect(parsed.SENTRY_DSN).toBe("https://key@ingest.example.com/123");
 		expect(parsed.SENTRY_ENVIRONMENT).toBe("production");
 		expect(parsed.SENTRY_RELEASE).toBe("v1.2.6");
-		expect(parsed.SENTRY_TRACES_SAMPLE_RATE).toBeCloseTo(0.2);
 		expect(parsed.VITE_SENTRY_DSN).toBe("https://pub@ingest.example.com/123");
 	});
 });
@@ -45,11 +44,10 @@ describe("resolveSentryEnv", () => {
 			dsn: "https://server@ingest.example/1",
 			environment: "development",
 			release: undefined,
-			tracesSampleRate: 0,
 		});
 	});
 
-	it("resolves client-side config and honors explicit traces rate", () => {
+	it("resolves client-side config and ignores obsolete tracing overrides", () => {
 		const resolved = resolveSentryEnv(
 			{
 				SENTRY_ENVIRONMENT: "production",
@@ -62,7 +60,6 @@ describe("resolveSentryEnv", () => {
 			dsn: "https://client@ingest.example/1",
 			environment: "production",
 			release: undefined,
-			tracesSampleRate: 0.1,
 		});
 	});
 });
