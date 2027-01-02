@@ -1,5 +1,6 @@
 meta:
-  release: "1.4.1.46"
+  release: "1.4.1.47"
+  diagnostic_review: logger-fixed-labels-automatic-events-pending
   public_activation_check: scripts/check-public-activation.mjs
   replay_search: ownership-verified-sitemap-success-one-discovered-indexing-unconfirmed
   replay_domain: replay.apidojo.app
@@ -7,7 +8,7 @@ meta:
   portfolio_release: e045689a737c9a495a56d0450ea177302699e53c
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
-  last_verified_production: c085d1563f2bb82d7441b1b8bfa435100e48dd87
+  last_verified_production: d16305f6e249c1ec0586fed908d32f6a18455e2f
   registry_release: "io.github.BallLightningAB/shipment-tracking-webhook-replay@1.1.0"
   registry_verifier: tools/tracking-replay/verify-registry.ts
   registry_metadata: tools/tracking-replay/server.json

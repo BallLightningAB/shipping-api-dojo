@@ -1,8 +1,19 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.46"
+    version: "1.4.1.47"
     commit: pending
     status: prepared
+    title: "fix(privacy): limit application error reports to fixed labels"
+    details: |-
+      Drop raw errors and dynamic context before console logging or Sentry capture.
+      Check synthetic personal data and keep provider acceptance separate.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-02"
+    version: "1.4.1.46"
+    commit: d16305f6e249c1ec0586fed908d32f6a18455e2f
+    status: released
     title: "test(activation): verify public access and privacy links without a session"
     details: |-
       Verify twelve read-only public routes, the subscription pause, replay links and rights contacts.

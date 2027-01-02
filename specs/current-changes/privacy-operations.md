@@ -70,3 +70,9 @@ The tests use synthetic browser hosts on both document and navigator. They check
 [PR #56](https://github.com/BallLightningAB/shipping-api-dojo/pull/56) is live at `dfe2cc75dfa51d498f6a3d714197d1efb6dc19e5`. The [release evidence](tracking-replay-pilot.md#pr-56-production-verification--1-january-2027) records the deployment and two repeat checks. The production smoke test simulated a browser host, rejected a scripted click and declined access. It only ran bundled examples. The earlier opt-in and withdrawal tests used isolated fixtures.
 
 Neither the Vercel integration list nor the deployment build log confirmed the active Neon branch. No credentials were collected. Do not infer the binding from the service region, a signed-out response or a similarly named branch. Limit any further check to an authorized operator comparing deployment configuration with provider endpoint metadata. Record only the match result and date.
+
+## Diagnostic minimization · 2 January 2027
+
+PR #63 verified twelve anonymous production routes and rights links. This does not confirm mailbox monitoring. The shared application logger now emits fixed operation, route and fallback tier labels. It replaces the original exception before calling Sentry. Regression tests exercise a synthetic address, cause, custom error name, query parameter, arbitrary field and non-error object. No live diagnostic event is needed for these tests.
+
+The SDK can also capture events outside this wrapper. Review automatic exceptions, request paths, messages, tags, stack data, tracing and the standalone server bootstrap before treating diagnostics as verified. Retention and processor terms still need operator evidence. Avoid logging provider payloads or export contents while debugging.

@@ -50,14 +50,10 @@ describe("captureException", () => {
 				operation: "resolve_entitlements",
 				route: "/arena",
 			},
-			error: {
-				message: "entitlement lookup failed",
-				name: "Error",
-			},
 		});
 	});
 
-	it("normalizes non-error throws", () => {
+	it("omits non-error throws", () => {
 		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {
 			// Suppress expected logger output in this unit test.
 		});
@@ -70,10 +66,6 @@ describe("captureException", () => {
 		expect(consoleSpy).toHaveBeenCalledWith("[observability] exception", {
 			context: {
 				route: "/lesson/$slug",
-			},
-			error: {
-				message: "string failure",
-				name: "Error",
 			},
 		});
 	});
@@ -115,19 +107,40 @@ describe("captureException", () => {
 		expect(mockState.captureException).toHaveBeenCalledTimes(1);
 		const [capturedError] = mockState.captureException.mock.calls[0];
 		expect(capturedError).toBeInstanceOf(Error);
-		expect((capturedError as Error).message).toBe("entitlement lookup failed");
+		expect((capturedError as Error).message).toBe(
+			"Shipping API Dojo operation failed"
+		);
 	});
 
-	it("normalizes null context values to strings for Sentry tags", () => {
-		vi.spyOn(console, "error").mockImplementation(() => {
-			// Suppress expected logger output in this unit test.
-		});
+	it("drops dynamic labels and untrusted exception details from both outputs", () => {
+		const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		mockState.client = {};
-
-		captureException(new Error("null tier"), {
+		const error = new Error("synthetic@example.invalid", { cause: "private" });
+		error.name = "unsafe";
+		captureException(error, {
+			route: "/arena?token=private",
+			operation: "synthetic@example.invalid",
 			fallbackTier: null,
+			extra: "private",
 		});
+		expect(log).toHaveBeenCalledWith("[observability] exception", {
+			context: {},
+		});
+		expect(mockState.setTag).not.toHaveBeenCalled();
+		const [sent] = mockState.captureException.mock.calls[0];
+		expect(sent).not.toBe(error);
+		expect(sent).toMatchObject({
+			name: "Error",
+			message: "Shipping API Dojo operation failed",
+		});
+		expect(sent.cause).toBeUndefined();
+		expect(sent.stack).not.toContain("synthetic@example.invalid");
+	});
 
-		expect(mockState.setTag).toHaveBeenCalledWith("fallbackTier", "null");
+	it("never coerces an arbitrary thrown object to a string", () => {
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		const stringify = vi.fn(() => "private");
+		captureException({ toString: stringify });
+		expect(stringify).not.toHaveBeenCalled();
 	});
 });
