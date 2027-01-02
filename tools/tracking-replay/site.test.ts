@@ -50,6 +50,7 @@ test("builds a reproducible staging site without the course, secrets or package 
 		"audit.ts",
 		"browser.ts",
 		"mirror.ts",
+		"search.ts",
 		"mirror-notice.html",
 		"preview-notice.html",
 	]) {

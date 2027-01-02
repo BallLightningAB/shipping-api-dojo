@@ -121,6 +121,10 @@ The runtime uses only Node built-ins. Verify the SHA-256 of the downloaded file 
 
 [Open the guide](https://replay.apidojo.app/agents/tracking-replay.html) or read the [machine-readable manifest](https://replay.apidojo.app/agents/tracking-replay.json). The old provider address permanently redirects to this host. The separate team preview requires login.
 
+## Search release
+
+Build the indexable site only from a reviewed commit with `node build-site.ts --search FULL_COMMIT_SHA`. Upload only the contents of `dist/search` (20 files). Check `node verify-mirror.ts --search FULL_COMMIT_SHA` twice at least 90 seconds apart. The release includes the Search Console proof, crawler policy and a sitemap containing just the self-canonical guide. The landing page and machine resources stay out of search results. The older mirror command below is intentionally unindexed and is retained for rollback.
+
 ## Prepare the independent Deploybase mirror
 
 The Free project's assigned production address contains the word staging. It is distinct from the private branch URL. Keep the existing guide canonical and the mirror unindexed. Build from a clean Git export, using its full commit hash for the public source link. These commands create files locally and do not deploy anything.

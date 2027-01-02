@@ -4,6 +4,14 @@ import { join } from "node:path";
 import { buildSite, shared } from "./build-site.ts";
 import { mirrorOptions } from "./mirror.ts";
 
+import {
+	guide,
+	proof,
+	searchFiles,
+	searchOptions,
+	searchOrigin,
+} from "./search.ts";
+
 const missing = [
 	"/missing-replay-page",
 	"/settings",
@@ -11,7 +19,7 @@ const missing = [
 	"/api/webhooks/creem",
 	"/api/webhooks/resend",
 	"/sitemap.xml",
-	"/google52782a82a085de50.html",
+	`/${proof}`,
 	"/_headers",
 	"/_redirects",
 	"/.env",
@@ -21,6 +29,7 @@ const aliases = new Map([
 	["/agents/tracking-replay", "agents/tracking-replay.html"],
 ]);
 const types = new Map([
+	["xml", "application/xml"],
 	["md", "text/markdown"],
 	["js", "text/javascript"],
 	["txt", "text/plain"],
@@ -32,8 +41,12 @@ const noIndex = /\bnoindex\b/i;
 export async function verifyMirror(
 	origin: string,
 	readResponse: (url: URL) => Promise<Response>,
-	folder = join(import.meta.dirname, "dist/mirror")
+	folder = join(import.meta.dirname, "dist/mirror"),
+	search = false
 ) {
+	if (search) {
+		assert.equal(origin, searchOrigin);
+	}
 	const policy = await readFile(join(folder, "_headers"), "utf8");
 	const policyValue = policy
 		.split("\n")
@@ -61,7 +74,15 @@ export async function verifyMirror(
 		const headers = response.headers;
 		assert.equal(response.status, status, path);
 		assert.equal(headers.has("set-cookie"), false, path);
-		assert.match(headers.get("x-robots-tag") ?? "", noIndex, path);
+		if (
+			!search ||
+			(shared.includes(file) && file !== guide) ||
+			file === proof
+		) {
+			assert.match(headers.get("x-robots-tag") ?? "", noIndex, path);
+		} else if (file === guide) {
+			assert.equal(headers.has("x-robots-tag"), false, path);
+		}
 		assert.equal(headers.get("referrer-policy"), "no-referrer", path);
 		assert.equal(headers.get("x-content-type-options"), "nosniff", path);
 		assert.equal(headers.get("x-frame-options"), "DENY", path);
@@ -71,6 +92,7 @@ export async function verifyMirror(
 		assert.ok(
 			expected &&
 				(type === expected ||
+					(type === "text/xml" && expected === "application/xml") ||
 					(expected === "text/javascript" &&
 						type === "application/javascript")),
 			path
@@ -84,7 +106,15 @@ export async function verifyMirror(
 	for (const [path, file] of aliases) {
 		await check(path, file, 200);
 	}
+	if (search) {
+		for (const file of searchFiles) {
+			await check(`/${file}`, file, 200);
+		}
+	}
 	for (const path of missing) {
+		if (search && searchFiles.includes(path.slice(1))) {
+			continue;
+		}
 		await check(path, "not-found.html", 404);
 	}
 }
@@ -92,14 +122,21 @@ export async function verifyMirror(
 if (import.meta.main) {
 	const [origin, commit, ...extra] = process.argv.slice(2);
 	assert.equal(extra.length, 0);
-	const options = mirrorOptions(origin, commit);
+	const search = origin === "--search";
+	const options = search
+		? searchOptions(commit)
+		: mirrorOptions(origin, commit);
 	await buildSite(options);
-	await verifyMirror(origin, (url) =>
-		fetch(url, {
-			redirect: "error",
-			credentials: "omit",
-			signal: AbortSignal.timeout(15_000),
-		})
+	await verifyMirror(
+		options.origin,
+		(url) =>
+			fetch(url, {
+				redirect: "error",
+				credentials: "omit",
+				signal: AbortSignal.timeout(15_000),
+			}),
+		search ? join(import.meta.dirname, "dist/search") : undefined,
+		search
 	);
 	console.log(
 		"Verified mirror contents, aliases, security headers and missing routes."
