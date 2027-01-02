@@ -1,8 +1,19 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.48"
+    version: "1.4.1.49"
     commit: pending
     status: prepared
+    title: "fix(privacy): recheck the session before downloading account data"
+    details: |-
+      Cancel stale exports and release temporary links and object URLs on failure.
+      Cover account switching, expiry, page dismissal and click failure with synthetic roles.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-02"
+    version: "1.4.1.48"
+    commit: fb7fa50063fd428e8a60015777c32292718bfe57
+    status: released
     title: "fix(privacy): filter automatic diagnostic events across all entry points"
     details: |-
       Build error reports from fixed fields and discard attachments and transactions.
