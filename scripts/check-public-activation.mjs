@@ -41,11 +41,17 @@ for (const [path, links] of routes) {
 	}
 	if (path === "/plans") {
 		assert.ok(main.textContent.includes("New paid subscriptions are paused."));
-		assert.ok(
-			!window.document.documentElement.outerHTML
-				.toLowerCase()
-				.includes("creem.io"),
-			"Unexpected checkout on plans"
+		for (const href of targets) {
+			const url = new URL(href, origin);
+			assert.ok(
+				url.origin === origin || url.href === guide || url.href === contact,
+				"Unexpected external plans link"
+			);
+		}
+		assert.equal(
+			main.querySelector("form, iframe"),
+			null,
+			"Unexpected embedded checkout"
 		);
 	}
 	if (path === "/settings" || path === "/privacy") {
