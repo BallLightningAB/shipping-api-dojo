@@ -18,14 +18,18 @@ test("agents can find a static guide and verify skill bytes with JavaScript disa
 		name: "Audit tracking webhooks",
 		exact: true,
 	});
-	await expect(link).toHaveAttribute("href", guide);
-	await link.click();
+	const preferred = `https://replay.apidojo.app${guide}`;
+	await expect(link).toHaveAttribute("href", preferred);
+	await expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+	// Exercise the backwards-compatible guide locally without leaving the test origin.
+	await page.goto(guide);
 	await expect(page.locator("#examples")).toBeVisible();
 	await expect(page.locator("#cli")).toBeVisible();
 	const metadata = JSON.parse(
 		await page.locator('script[type="application/ld+json"]').innerText()
 	);
 	expect(metadata["@type"]).toBe("SoftwareSourceCode");
+	expect(metadata.url).toBe(preferred);
 	expect(metadata.url).toBe(
 		await page.locator('link[rel="canonical"]').getAttribute("href")
 	);

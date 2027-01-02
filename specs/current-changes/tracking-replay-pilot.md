@@ -156,3 +156,11 @@ The external Cloudflare zone gained one DNS-only CNAME and one ownership TXT. Al
 Analytics remain off. The host still processes connection metadata. Global DNS and public replicas outside the EEA remain disclosed. The mirror stays noindex with the existing shipping guide canonical. Do not infer independent adoption or full GDPR compliance. For rollback, select no primary before restoring release 699bf5f4-fc88-46ee-9af7-0cc8a3c46a31. Retain the branded DNS and certificate while any cached redirects remain.
 
 After switching the primary, all 27 checks and six redirect checks passed at 06:53:19 and 06:55:15 UTC. The certificate validated for replay.apidojo.app.
+
+## Search release · 2 January 2027
+
+Shipping #61 squash 86166de0b9edde9af53da98dae5cc3f0529b3d4b reached Vercel production in Frankfurt. All 70 original URLs, 13 shared files and registry checks passed before migration. [Deploybase production](https://app.deploybase.eu/deployments/d5b4e69e-0061-4cfd-9458-f71d905fe092) now serves the 20-file search build from 29e6c8df053cb4d8ec5e156c4c3a716247059020. The locally retained ZIP hash is e6c7b17cd53f55130eb584fc5b4cdc80d67cf50e8241924b1a1cc27fe2fe3355. The static release checks passed repeatedly, including after cache settlement.
+
+Search Console verified https://replay.apidojo.app/ via the company HTML file. The sitemap initially showed a fetch error, then Success with one discovered guide. The live test fetched the guide and recognized the self-canonical URL. The separate request to index failed. Do not equate discovery with inclusion or usage. Retain the ownership file in future releases.
+
+[Portfolio #73](https://github.com/BallLightningAB/balllightning/pull/73) shipped as e045689a737c9a495a56d0450ea177302699e53c. All 52 production routes and 16 project links passed. The training sitemap now targets 69 course URLs. Keep the 1.1.0 registry setup location available as an HTTP 200 compatibility page with the replay canonical, and retain all pinned assets. Do not redirect the entire property or forward user queries to another host.

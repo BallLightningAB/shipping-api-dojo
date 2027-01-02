@@ -72,7 +72,8 @@ export function Footer() {
 							<li>
 								<a
 									className="text-muted-foreground text-sm transition-colors hover:text-foreground"
-									href="/agents/tracking-replay.html"
+									href="https://replay.apidojo.app/agents/tracking-replay.html"
+									referrerPolicy="no-referrer"
 								>
 									Tracking replay MCP tool
 								</a>

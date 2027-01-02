@@ -76,12 +76,25 @@ function PrivacyPolicyPage() {
 					<CardContent className="space-y-3 text-sm text-muted-foreground">
 						<p>
 							The{" "}
-							<a className="underline" href="/agents/tracking-replay.html">
+							<a
+								className="underline"
+								href="https://replay.apidojo.app/agents/tracking-replay.html"
+								referrerPolicy="no-referrer"
+							>
 								tracking auditor
 							</a>{" "}
 							runs in the page or locally on your device. It does not send audit
 							inputs to us or save them in site storage. Loading the page still
-							makes a web request.
+							makes a web request. The standalone host receives connection
+							metadata. See its{" "}
+							<a
+								className="underline"
+								href="https://replay.apidojo.app/#hosting"
+								referrerPolicy="no-referrer"
+							>
+								hosting notice
+							</a>{" "}
+							for log retention and international delivery details.
 						</p>
 						<p>
 							Your agent, browser and chat provider may keep their own history.

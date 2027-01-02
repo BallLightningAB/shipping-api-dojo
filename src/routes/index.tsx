@@ -180,7 +180,10 @@ function HomePage() {
 						</p>
 					</div>
 					<Button asChild className="gap-2">
-						<a href="/agents/tracking-replay.html">
+						<a
+							href="https://replay.apidojo.app/agents/tracking-replay.html"
+							referrerPolicy="no-referrer"
+						>
 							Audit tracking webhooks
 							<ArrowRight aria-hidden="true" className="size-4" />
 						</a>

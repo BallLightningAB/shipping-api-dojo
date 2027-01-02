@@ -5,6 +5,8 @@ import { browserScript } from "./bundle.ts";
 
 import { mirrorOptions, prepareMirror } from "./mirror.ts";
 
+import { prepareCourseLinks, prepareSearch, searchOptions } from "./search.ts";
+
 const descriptionPattern = /^description: (.+)$/m;
 const base = import.meta.dirname;
 export const output = join(base, "dist/site");
@@ -101,15 +103,31 @@ async function addPreviewDetails(files: Map<string, string>) {
 	return notice;
 }
 
+type Profile =
+	| "statichost"
+	| "deploybase"
+	| ReturnType<typeof searchOptions>
+	| ReturnType<typeof mirrorOptions>;
+
+function isSearch(
+	profile: Profile
+): profile is ReturnType<typeof searchOptions> {
+	return typeof profile === "object" && "search" in profile && profile.search;
+}
+
+function outputFolder(profile: Profile) {
+	if (isSearch(profile)) {
+		return "search";
+	}
+	return typeof profile === "object" ? "mirror" : profile;
+}
+
 export async function buildSite(
-	profile:
-		| "statichost"
-		| "deploybase"
-		| ReturnType<typeof mirrorOptions> = "statichost",
+	profile: Profile = "statichost",
 	outputRoot = join(base, "dist")
 ) {
 	const hosted = profile !== "statichost";
-	const folder = typeof profile === "object" ? "mirror" : profile;
+	const folder = outputFolder(profile);
 	const destination = join(outputRoot, hosted ? folder : "site");
 	const files = new Map<string, string>();
 	const pages = [...documents, ...staging];
@@ -132,6 +150,8 @@ export async function buildSite(
 			typeof profile === "object" ? profile : undefined
 		);
 		files.set("_headers", deploybaseHeaders(files.get("_headers") ?? ""));
+	} else {
+		prepareCourseLinks(files);
 	}
 	const artifact = files.get(skill);
 	const description = artifact && descriptionPattern.exec(artifact)?.[1];
@@ -152,6 +172,9 @@ export async function buildSite(
 	};
 	files.set(index, `${JSON.stringify(discovery, null, 2)}\n`);
 	files.set(browser, await browserScript("browser"));
+	if (isSearch(profile)) {
+		prepareSearch(files, profile.origin, shared);
+	}
 	await mkdir(destination, { recursive: true });
 	// Reject stale files instead of publishing them or deleting an operator's data.
 	for (const item of await readdir(destination, {
@@ -173,7 +196,9 @@ export async function buildSite(
 }
 if (import.meta.main) {
 	const args = process.argv.slice(2);
-	if (args.length === 3 && args[0] === "--mirror") {
+	if (args.length === 2 && args[0] === "--search") {
+		await buildSite(searchOptions(args[1]));
+	} else if (args.length === 3 && args[0] === "--mirror") {
 		await buildSite(mirrorOptions(args[1], args[2]));
 	} else if (
 		!args.length ||
@@ -182,7 +207,7 @@ if (import.meta.main) {
 		await buildSite(args.length ? "deploybase" : "statichost");
 	} else {
 		throw new Error(
-			"Usage: node build-site.ts [--deploybase | --mirror ORIGIN COMMIT]"
+			"Usage: node build-site.ts [--deploybase | --mirror ORIGIN COMMIT | --search COMMIT]"
 		);
 	}
 }

@@ -43,7 +43,8 @@ function PlansPage() {
 				</p>
 				<a
 					className="text-bl-red underline"
-					href="/agents/tracking-replay.html"
+					href="https://replay.apidojo.app/agents/tracking-replay.html"
+					referrerPolicy="no-referrer"
 				>
 					Open the tracking webhook auditor
 				</a>

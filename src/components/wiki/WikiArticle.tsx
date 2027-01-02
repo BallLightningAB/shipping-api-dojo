@@ -28,7 +28,8 @@ export function WikiArticle({ entry }: WikiArticleProps) {
 						snapshot with the{" "}
 						<a
 							className="text-bl-red underline"
-							href="/agents/tracking-replay.html"
+							href="https://replay.apidojo.app/agents/tracking-replay.html"
+							referrerPolicy="no-referrer"
 						>
 							free local MCP tool for tracking webhooks
 						</a>
