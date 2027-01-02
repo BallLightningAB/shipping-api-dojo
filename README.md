@@ -283,33 +283,24 @@ preview deploys Sentry-free unless a maintainer explicitly opts in.
   `--import ./instrument.server.mjs` for earlier coverage.
 - **Client DSN**: `VITE_SENTRY_DSN` — initializes Sentry in the browser via
   the side-effect import in `@/src/router.tsx` → `@/src/instrument.client.ts`.
-- **Environment / release / tracing**: `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`,
-  `SENTRY_TRACES_SAMPLE_RATE` (mirrored on the client as `VITE_SENTRY_*`).
-  Tracing defaults to `0` because issue `#26` scopes performance tracing to a
-  conservative disabled baseline.
+- **Deployment labels** use `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE`, mirrored
+  on the client as `VITE_SENTRY_*`. Keep both free of personal data. The old
+  trace sampling variables are ignored. Transaction reporting is disabled.
 - **Source maps**: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`. The
   Vite plugin in `@/vite.config.ts` stays disabled unless all three are
   present, so the default `pnpm build` path never tries to upload source maps
   or contact Sentry.
 
-The application logger accepts only predefined operation, route and fallback tier
-values for console and Sentry reports. It substitutes a fixed error and discards
-the original message, cause and stack. This limits debugging to the call site and
-approved labels. The SDK's separate `beforeSend` hook removes the user block,
-request headers, query strings and extra fields. Automatic SDK events still
-require separate review. Browser diagnostics also require
-`VITE_ENABLE_CLIENT_DIAGNOSTICS=true`.
+The logger and all three Sentry entry points use the same fixed labels.
+The error hook builds a new report from an event ID, a fixed description,
+a grouping key, approved labels and deployment metadata. It discards messages,
+request fields, user data, original stacks and nested exceptions. Events with
+attachments are dropped. Debugging is limited to the approved labels.
+The SDK and network can still add transport metadata.
 
-To verify a test event after configuring a DSN:
-
-```bash
-# In a Node REPL or a throwaway script under scripts/
-node --import ./instrument.server.mjs -e "throw new Error('sentry-verify')"
-```
-
-Then confirm the event arrives in the Sentry project dashboard. The first
-real error in `/api/webhooks/creem`, `/api/webhooks/resend`, or any route
-that calls `captureException` should also appear automatically.
+Run `pnpm exec vitest run src/lib/observability` for the synthetic in-memory
+transport check. A live dashboard check requires a separately approved test
+destination. Never use a real account or carrier payload to verify diagnostics.
 
 ## Security Baseline
 
