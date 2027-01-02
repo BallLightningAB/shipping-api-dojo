@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { buildSite, output, shared } from "./build-site.ts";
 
+import { searchOrigin } from "./search.ts";
+
 const origin = "https://shipping.apidojo.app";
 const base = "agents/tracking-replay";
 const guide = `${base}.html`;
@@ -39,7 +41,7 @@ function checkGuide(headers: Headers, html: string) {
 	// Pin the checked-in static template. Browser tests check the rendered document.
 	assert.deepEqual(
 		Array.from(html.matchAll(canonicalPattern), (m) => m[1]),
-		[`${origin}/${guide}`]
+		[`${searchOrigin}/${guide}`]
 	);
 	for (const tag of html.matchAll(metaTags)) {
 		if (robotsTag.test(tag[0])) {
@@ -83,7 +85,7 @@ export async function verifyCanonical(
 		files.set(file, bytes);
 	}
 	const manifest = JSON.parse(files.get(`${base}.json`)?.toString() ?? "{}");
-	assert.equal(manifest.documentation, `${origin}/${guide}`);
+	assert.equal(manifest.documentation, `${searchOrigin}/${guide}`);
 	assert.equal(manifest.skill, `${origin}/${skill}`);
 	assert.equal(manifest.execution, "local");
 	assert.ok(manifest.browserAccess?.includes("Never accept on their behalf"));

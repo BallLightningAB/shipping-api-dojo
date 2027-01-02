@@ -5,7 +5,7 @@ import { browserScript } from "./bundle.ts";
 
 import { mirrorOptions, prepareMirror } from "./mirror.ts";
 
-import { prepareSearch, searchOptions } from "./search.ts";
+import { prepareCourseLinks, prepareSearch, searchOptions } from "./search.ts";
 
 const descriptionPattern = /^description: (.+)$/m;
 const base = import.meta.dirname;
@@ -150,6 +150,8 @@ export async function buildSite(
 			typeof profile === "object" ? profile : undefined
 		);
 		files.set("_headers", deploybaseHeaders(files.get("_headers") ?? ""));
+	} else {
+		prepareCourseLinks(files);
 	}
 	const artifact = files.get(skill);
 	const description = artifact && descriptionPattern.exec(artifact)?.[1];

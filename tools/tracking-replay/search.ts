@@ -11,6 +11,17 @@ const noIndex = "    X-Robots-Tag: noindex";
 const blocked =
 	/<meta[^>]*name=["'](?:googlebot|robots)["'][^>]*(?:none|noindex)/i;
 
+// Keep the registry's original setup URL and existing local clients usable.
+// Declare one search destination without forwarding query strings across hosts.
+export function prepareCourseLinks(files: Map<string, string>) {
+	for (const path of [guide, "llms.txt", "agents/tracking-replay.json"]) {
+		const text = files.get(path);
+		assert.ok(text);
+		assert.ok(text.includes(previous));
+		files.set(path, text.replaceAll(previous, target));
+	}
+}
+
 export function searchOptions(commit: string) {
 	return { ...mirrorOptions(searchOrigin, commit), search: true as const };
 }

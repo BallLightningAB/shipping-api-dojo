@@ -35,12 +35,6 @@ interface StaticPage {
 const STATIC_PAGES: StaticPage[] = [
 	{ path: "/", lastmod: "2026-12-30", priority: "1.0", changefreq: "weekly" },
 	{
-		path: "/agents/tracking-replay.html",
-		lastmod: "2026-12-30",
-		priority: "0.9",
-		changefreq: "monthly",
-	},
-	{
 		path: "/plans",
 		lastmod: "2026-12-30",
 		priority: "0.3",

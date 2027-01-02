@@ -130,7 +130,26 @@ test("builds a reproducible staging site without the course, secrets or package 
 		} else if (name === `${base}.json`) {
 			const { preview: details, ...rest } = JSON.parse(preview);
 			assert.ok(details.access.includes("Never accept on their behalf"));
-			assert.deepEqual(rest, JSON.parse(read(name)));
+			assert.equal(
+				rest.documentation,
+				"https://shipping.apidojo.app/agents/tracking-replay.html"
+			);
+			assert.deepEqual(
+				{
+					...rest,
+					documentation:
+						"https://replay.apidojo.app/agents/tracking-replay.html",
+				},
+				JSON.parse(read(name))
+			);
+		} else if (name === "llms.txt") {
+			assert.equal(
+				preview.replaceAll(
+					"https://shipping.apidojo.app/agents/tracking-replay.html",
+					"https://replay.apidojo.app/agents/tracking-replay.html"
+				),
+				read(name)
+			);
 		} else if (name === `${base}/browser.js`) {
 			assert.equal(preview, read(name));
 			assert.ok(preview.includes("requestPermission(tool,"));

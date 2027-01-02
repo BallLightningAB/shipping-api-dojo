@@ -1,8 +1,21 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.44"
+    version: "1.4.1.45"
     commit: pending
     status: prepared
+    title: "fix(search): consolidate auditor discovery on replay.apidojo.app"
+    details: |-
+      Keep the legacy setup page accessible with the new canonical URL and matching structured data.
+      Send discovery links directly to the new host. Remove the duplicate from the course sitemap.
+      Verified portfolio #73 in four languages, Search Console ownership and one discovered URL.
+      Google live fetch succeeded. Index inclusion remains unconfirmed.
+    refs:
+      - "#50"
+      - "#62"
+  - date: "2027-01-02"
+    version: "1.4.1.44"
+    commit: 29e6c8df053cb4d8ec5e156c4c3a716247059020
+    status: committed
     title: "feat(agents): publish a searchable replay guide with a dedicated sitemap"
     details: |-
       Verified #61 squash 86166de0b9edde9af53da98dae5cc3f0529b3d4b in production.

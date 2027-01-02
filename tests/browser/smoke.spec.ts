@@ -116,7 +116,9 @@ test("public plans page directs agents to the free tool without a checkout", asy
 	).toBeVisible();
 	await expect(page.locator('a[href*="creem.io"]')).toHaveCount(0);
 	await expect(
-		page.locator('main a[href="/agents/tracking-replay.html"]')
+		page.locator(
+			'main a[href="https://replay.apidojo.app/agents/tracking-replay.html"]'
+		)
 	).toBeVisible();
 	expect(await page.content()).not.toContain("creem.io");
 	await expect(page.getByText(INTERNAL_PRO_MONTHLY_PRODUCT_ID)).toHaveCount(0);
@@ -425,9 +427,14 @@ test("webhook replay article leads agents to the local tool and reusable cases",
 	await expect(page).toHaveTitle(
 		"Webhook Replay & Ordering | Shipping API Dojo"
 	);
-	await page
-		.getByRole("link", { name: "free local MCP tool for tracking webhooks" })
-		.click();
+	const replayLink = page.getByRole("link", {
+		name: "free local MCP tool for tracking webhooks",
+	});
+	await expect(replayLink).toHaveAttribute(
+		"href",
+		"https://replay.apidojo.app/agents/tracking-replay.html"
+	);
+	await page.goto("/agents/tracking-replay.html");
 	await expect(page).toHaveTitle(
 		"Shipment tracking webhook audit for MCP agents | Shipping API Dojo"
 	);
