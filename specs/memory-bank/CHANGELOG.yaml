@@ -1,4 +1,16 @@
 entries:
+  - date: "2027-01-02"
+    version: "1.4.1.43"
+    commit: pending
+    status: prepared
+    title: "docs(agents): record verified production cutover to replay.apidojo.app"
+    details: |-
+      Record the 17-file Deploybase release from 8d2a8ff and retain the prior rollback.
+      Verify the primary, old hostname redirects and three synthetic browser examples.
+      Keep the training app and registry setup links on their existing canonical host.
+    refs:
+      - "#50"
+      - "#61"
   - date: "2027-01-01"
     version: "1.4.1.42"
     commit: 60b21a9195e0519d11939e3eacbbaa34afd39416

@@ -1,7 +1,7 @@
 meta:
-  release: "1.4.1.42"
+  release: "1.4.1.43"
   replay_domain: replay.apidojo.app
-  replay_domain_status: registered-pending-dns-and-tls
+  replay_domain_status: primary-live-tls-verified
   portfolio_release: 9c46375962db2c4b42aef69a155d6a199177092e
   tracking_replay_status: standalone-static-build-and-shared-production-assets
   distribution_tracking: "https://github.com/BallLightningAB/shipping-api-dojo/issues/50"
@@ -12,8 +12,8 @@ meta:
   canonical_browser_permission: default-off-verified
   canonical_release_check: tools/tracking-replay/verify-canonical.ts
   deploybase_status: free-public-mirror-verified-private-preview-retained
-  deploybase_source: b2b05884021b93cdf111a6d59293dffe1bd17c20
-  deploybase_deployment: 699bf5f4-fc88-46ee-9af7-0cc8a3c46a31
+  deploybase_source: 8d2a8ff39faa8ae79c88332462dc2833b10e1bba
+  deploybase_deployment: 726cc7dd-fa1f-4fc9-b24d-ff8ac5ad5e7a
   privacy_inventory: scripts/privacy-inventory.sql
   privacy_review: aggregate-test-branch-review-complete-production-binding-unverified
   public_mirror: "https://shipping-replay-staging.on.deploybase.dev/agents/tracking-replay.html"
