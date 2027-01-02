@@ -306,10 +306,10 @@ it("returns only aggregate retention counts and leaves every fixture unchanged",
 	);
 	expect(counts).toEqual({
 		user: null,
-		user_progress: null,
-		user_entitlements: null,
+		user_progress: 0,
+		user_entitlements: 0,
 		practice_seeds: null,
-		certificates: null,
+		certificates: 0,
 		account: 0,
 		session: 1,
 		verification: 4,
@@ -384,4 +384,54 @@ it("does not hide other practice query errors", async () => {
 		"ALTER TABLE practice_seeds RENAME COLUMN surface TO obsolete_surface"
 	);
 	await expect(getAccountPrivacyExport()).rejects.toThrow();
+});
+
+it("flags missing owners without exposing identities or double counting retention flags", async () => {
+	await seedDrill();
+	await pg.exec(`
+ UPDATE user_progress SET user_id='missing-owner' WHERE user_id='target';
+ UPDATE user_entitlements SET user_id='missing-owner' WHERE user_id='target';
+ UPDATE certificates SET user_id='missing-owner' WHERE user_id='target';
+ UPDATE subscriptions SET user_id='missing-owner' WHERE user_id='target';
+ UPDATE progress_merge_events SET user_id='missing-owner' WHERE user_id='target';
+ UPDATE billing_events SET user_id='control' WHERE id='evt-control';
+ UPDATE billing_events SET user_id='missing-owner' WHERE id='evt-target';
+ UPDATE billing_events SET payload='{"detail":"sensitive"}' WHERE id='hold-1';
+ UPDATE email_events SET user_id='control' WHERE recipient='control@example.invalid';
+ UPDATE email_events SET user_id='missing-owner' WHERE recipient='target@example.invalid';
+ INSERT INTO email_events (event_type,recipient,payload,occurred_at)
+ VALUES ('email.delivered','other@example.invalid','{"detail":"sensitive"}',now()-interval '31 days');
+ `);
+	const baseline = await snapshot();
+	const sql = await readFile("scripts/privacy-inventory.sql", "utf8");
+	const result = await pg.query<{
+		category: string;
+		total: number;
+		review: number | null;
+	}>(sql);
+	const counts = Object.fromEntries(
+		result.rows.map((row) => [row.category, Number(row.review)])
+	);
+	expect(counts).toMatchObject({
+		user_progress: 1,
+		user_entitlements: 1,
+		certificates: 1,
+		subscriptions: 1,
+		progress_merge_events: 1,
+		billing_events: 2,
+		email_events: 2,
+	});
+	for (const row of result.rows) {
+		expect(Number(row.total)).toBe(baseline[row.category].length);
+	}
+	const serialized = JSON.stringify(result.rows);
+	for (const marker of [
+		"missing-owner",
+		"example.invalid",
+		"sensitive",
+		"evt-target",
+	]) {
+		expect(serialized).not.toContain(marker);
+	}
+	expect(await snapshot()).toEqual(baseline);
 });

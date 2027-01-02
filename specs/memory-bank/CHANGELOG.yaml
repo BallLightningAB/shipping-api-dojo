@@ -1,8 +1,18 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.50"
+    version: "1.4.1.51"
     commit: pending
     status: prepared
+    title: "fix(privacy): flag unmatched account references in the restricted inventory"
+    details: |-
+      Count records without an account match across seven tables with no owner foreign key.
+      Verify synthetic counts, overlapping review criteria and unchanged database snapshots.
+    refs:
+      - "#50"
+  - date: "2027-01-02"
+    version: "1.4.1.50"
+    commit: 546d545001c0821882f1b23e97648147aa7d68bd
+    status: released
     title: "feat(privacy): summarize saved practice configurations in account exports"
     details: |-
       Count saved practice configurations by area and include the latest update.

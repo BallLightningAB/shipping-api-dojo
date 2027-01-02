@@ -49,7 +49,15 @@ Reviewed 1 January 2027 for #50. The following limits are proposed operating rul
 | Billing and subscription records | Review nonempty payloads and indirect links immediately. Separate operational data from statutory evidence. Record the applicable country, record type, legal period, owner and expiry for each hold before disposal. |
 | Test environments and rights case evidence | Review test environments at the end of each run and monthly until retired. Prefer disposable local fixtures. Review case records on closure, retaining only necessary proof with dated review of any hold. |
 
-The inventory reports counts of accounts with stored token fields, expired sessions and verification rows, merge history older than 30 days, nonempty subscription payloads and unlinked or populated event rows. It includes older email events. A null review count means there is no automated rule for that category. It cannot resolve nested ownership, statutory holds or erasure obligations.
+The inventory reports counts of accounts with stored token fields, expired sessions and verification rows, merge history older than 30 days, nonempty subscription payloads, populated event rows and older email events. A null review count means there is no automated rule for that category.
+
+### Unmatched owners · 2 January 2027
+
+Seven tables in the current migrations lack an enforced user relationship. The restricted query flags unmatched user IDs for progress, entitlements, certificates, merge events, subscriptions, billing events and email events. It counts a row once even when several flags apply. Null user IDs are included, since a legitimate provider event can arrive before an account can be identified. Linked records can still need review for age or payload content.
+
+Confirm the read-only reviewer can see the relevant account and child rows on the same verified branch. Restricted visibility can make an existing account appear missing. Keep the aggregate output private. A missing match needs investigation and never authorizes deletion or reassignment. Review verified identifiers and applicable holds separately. The query cannot resolve nested ownership, statutory holds or erasure obligations.
+
+The in-memory rehearsal checks matching, missing and null IDs with overlapping flags and compares snapshots before and after the query. No hosted database was queried or changed for this update.
 
 ## Static mirror processing assessment
 
