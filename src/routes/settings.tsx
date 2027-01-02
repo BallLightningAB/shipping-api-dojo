@@ -397,13 +397,15 @@ function AccountDataRightsSection({
 							<>
 								<p>
 									Export a structured copy of your signed-in account data,
-									server-backed progress, subscription summaries, billing-event
-									metadata, email-event metadata, and merge-event history.
+									server-backed progress, saved practice configuration
+									summaries, subscription summaries, billing-event metadata,
+									email-event metadata, and merge-event history.
 								</p>
 								<p>
 									The local export above only covers browser progress. This
-									export covers the hosted records tied to your signed-in
-									account.
+									export covers selected hosted records tied to your signed-in
+									account. Contact support for detailed practice records or
+									certificates.
 								</p>
 								<Button
 									className="gap-2"

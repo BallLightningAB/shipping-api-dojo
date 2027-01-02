@@ -1,8 +1,20 @@
 entries:
   - date: "2027-01-02"
-    version: "1.4.1.49"
+    version: "1.4.1.50"
     commit: pending
     status: prepared
+    title: "feat(privacy): summarize saved practice configurations in account exports"
+    details: |-
+      Count saved practice configurations by area and include the latest update.
+      Keep raw practice values and certificate credentials out of downloads.
+      Test ownership boundaries and older database schemas with synthetic fixtures.
+    refs:
+      - "#50"
+      - "#40"
+  - date: "2027-01-02"
+    version: "1.4.1.49"
+    commit: 2dcd64eddd12b6cc4fc0fff7ddf27c46703b6f9c
+    status: released
     title: "fix(privacy): recheck the session before downloading account data"
     details: |-
       Cancel stale exports and release temporary links and object URLs on failure.
