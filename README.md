@@ -213,7 +213,7 @@ The browser suite is intentionally narrow: it smoke-tests the home page, the lea
 ### Production Readiness Acceptance
 
 New paid subscriptions are paused. The [public route checks](specs/current-changes/issue-40-manual-activation-checks.md)
-cover the free tool and existing account links. Before reactivating paid access, issue
+cover the free tool and existing account links. Run `node scripts/check-public-activation.mjs` to repeat the anonymous production checks. Before reactivating paid access, issue
 [#40](https://github.com/BallLightningAB/shipping-api-dojo/issues/40) tracks one
 targeted activation pass beyond the normal unit/lint/build checks. Local
 checks can validate the route, gating, and no-provider behavior; the provider
